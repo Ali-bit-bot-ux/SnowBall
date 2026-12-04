@@ -5,13 +5,15 @@
 [sub_resource type="StandardMaterial3D" id="mat"]
 albedo_color = Color(0.93, 0.96, 1, 1)
 
-[sub_resource type="BoxMesh" id="box"]
+[sub_resource type="CylinderMesh" id="disc"]
 material = SubResource("mat")
-size = Vector3(10, 0.5, 10)
+top_radius = 5.0
+bottom_radius = 5.0
+height = 0.5
 
-[node name="SnowField" type="Node3D" groups=["snow_field"]]
+[node name="SnowField" type="Node3D"]
 script = ExtResource("1")
 
 [node name="StubMesh" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
-mesh = SubResource("box")
+mesh = SubResource("disc")

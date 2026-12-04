@@ -26,8 +26,9 @@ signal game_finished(total_time: float, total_gifts: int)
 
 # --- События уровня: посылает B ---
 signal level_won(time: float, gifts: int)
-signal level_lost(reason: String) # "fall", "buried", "frozen"
+signal level_lost(reason: String) # "fall", "buried", "caught", "frozen"
 signal warmth_changed(value: float) # 0..1
 signal ice_changed(charges: int)
 signal gift_collected(total: int)
+signal king_buried(count: int) # сколько раз засыпало Мышиного короля, 1..3
 signal postman_state_changed(state: String) # имя анимации

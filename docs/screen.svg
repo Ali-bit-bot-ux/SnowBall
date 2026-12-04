@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1280" height="720" fill="#1b2340"/>
+  <rect y="600" width="1280" height="120" fill="#6b4630"/>
+
+  <!-- подставка и шар -->
+  <path d="M420 590 H860 L900 680 H380 Z" fill="#8c2f2f"/>
+  <circle cx="640" cy="350" r="275" fill="#35507d" stroke="#cfe8ff" stroke-width="6"/>
+  <path d="M405 480 Q500 400 590 470 T760 455 Q820 430 878 478 Q800 620 640 620 Q480 620 405 480 Z" fill="#eef5ff"/>
+
+  <!-- ёлка -->
+  <path d="M780 250 L830 340 H805 L850 420 H820 L865 465 H700 L745 420 H715 L755 340 H730 Z" fill="#1f6b45"/>
+  <circle cx="780" cy="245" r="9" fill="none" stroke="#ffd45c" stroke-width="4" stroke-dasharray="4 3"/>
+
+  <!-- фонарь -->
+  <rect x="565" y="370" width="8" height="100" fill="#222"/>
+  <circle cx="569" cy="362" r="36" fill="#ffb84d" opacity="0.25"/>
+  <circle cx="569" cy="362" r="14" fill="#ffcf70"/>
+
+  <!-- почтальон со звездой -->
+  <rect x="472" y="426" width="30" height="42" rx="8" fill="#2d62c9"/>
+  <circle cx="487" cy="410" r="17" fill="#f2c7a0"/>
+  <path d="M469 404 Q487 375 505 404 Z" fill="#c93636"/>
+  <rect x="498" y="438" width="20" height="18" rx="3" fill="#a5713f"/>
+  <path d="M520 400 l6 13 14 1 -11 9 4 14 -13 -8 -13 8 4 -14 -11 -9 14 -1z" fill="#ffd45c"/>
+
+  <!-- подарок -->
+  <rect x="640" y="490" width="36" height="30" fill="#c93636"/>
+  <rect x="655" y="490" width="6" height="30" fill="#ffd45c"/>
+  <path d="M625 522 Q660 495 695 522 Z" fill="#eef5ff"/>
+
+  <!-- интерфейс -->
+  <g fill="#ffffff" font-size="22">
+    <text x="30" y="44">Тепло</text>
+    <rect x="110" y="26" width="220" height="22" rx="11" fill="#0d1226"/>
+    <rect x="110" y="26" width="150" height="22" rx="11" fill="#ff9d4d"/>
+    <text x="30" y="86">Ледок: ● ● ○</text>
+    <text x="30" y="126">Подарки: 1 / 3</text>
+    <text x="1110" y="44">Уровень 1</text>
+    <text x="1110" y="80">R - заново</text>
+    <text x="640" y="48" text-anchor="middle" font-size="26">Наклони шар, чтобы насыпать горку</text>
+  </g>
+
+  <!-- окно камеры -->
+  <rect x="1000" y="520" width="250" height="170" rx="12" fill="#0d1226" stroke="#7fe0b0" stroke-width="3"/>
+  <g stroke="#7fe0b0" stroke-width="5" stroke-linecap="round" fill="none">
+    <path d="M1055 640 V595 M1055 640 L1038 605 M1055 640 L1072 605 M1055 640 L1085 625"/>
+    <path d="M1195 640 V595 M1195 640 L1212 605 M1195 640 L1178 605 M1195 640 L1165 625"/>
+    <path d="M1055 640 L1195 640" stroke-dasharray="6 8" stroke-width="3"/>
+  </g>
+  <text x="1125" y="675" text-anchor="middle" font-size="18" fill="#7fe0b0">камера: две руки</text>
+</svg>

@@ -12,6 +12,9 @@ const JOLT_ROLL := 5.0 # градусов крена
 const JOLT_PITCH := 2.5 # градусов наклона вперёд-назад
 const JOLT_LIMIT := 1.6 # до скольких «полных» встрясок копится размах
 const JOLT_EPS := 0.0005 # меньше этого шар считаем стоящим точно на месте
+const SHAKE_COOLDOWN := 5.0 # с между принятыми встряхами
+const WOBBLE_POWER := 0.12 # лёгкая дрожь, если шар ещё не готов
+const WOBBLE_GAP := 0.5 # дрожь не чаще, чем раз в столько секунд
 
 var _target_tilt := Vector2.ZERO
 var _tilt := Vector2.ZERO
@@ -22,6 +25,8 @@ var _jolt_pos_v := Vector3.ZERO
 var _jolt_rot := Vector3.ZERO # поворот от тряски (x: вперёд-назад, z: крен), радианы
 var _jolt_rot_v := Vector3.ZERO
 var _jolt_count := 0
+var _shake_wait := 0.0 # сколько ещё шар не принимает встряску
+var _wobble_wait := 0.0
 
 @onready var snow: SnowField = $SnowField
 
@@ -33,6 +38,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_shake_wait = maxf(_shake_wait - delta, 0.0)
+	_wobble_wait = maxf(_wobble_wait - delta, 0.0)
 	_tilt = _tilt.lerp(_target_tilt, 1.0 - exp(-TILT_SMOOTHNESS * delta))
 	_update_jolt(delta)
 	snow.set_tilt(_tilt) # снегу идёт чистый наклон, тряска только для глаз
@@ -50,6 +57,8 @@ func clear_level() -> void:
 	_target_tilt = Vector2.ZERO
 	_tilt = Vector2.ZERO
 	_reset_jolt()
+	_shake_wait = 0.0
+	_wobble_wait = 0.0
 	if _level == null:
 		return
 	remove_child(_level)
@@ -61,9 +70,23 @@ func _on_tilt_changed(tilt: Vector2) -> void:
 	_target_tilt = tilt.clamp(-Vector2.ONE, Vector2.ONE)
 
 
+## Через сколько секунд шар снова примет встряску (для индикатора). 0: готов.
+func shake_ready_in() -> float:
+	return _shake_wait
+
+
 func _on_shake_requested(power: float) -> void:
+	var p := clampf(power, 0.0, 1.0)
+	if _shake_wait > 0.0:
+		# не готов: снегу ничего, только дрожь, чтобы игрок понял
+		if _wobble_wait <= 0.0:
+			_wobble_wait = WOBBLE_GAP
+			_add_jolt(p * WOBBLE_POWER)
+			_apply_transform()
+		return
+	_shake_wait = SHAKE_COOLDOWN
 	snow.shake(power)
-	_add_jolt(clampf(power, 0.0, 1.0))
+	_add_jolt(p)
 	_apply_transform()
 
 

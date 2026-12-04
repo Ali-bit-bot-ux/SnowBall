@@ -100,6 +100,16 @@ func is_frozen(pos: Vector3) -> bool:
 	return is_inside(pos) and _sim.sample(_sim.ice, pos) > 0.5
 
 
+## Скорость снега (м/с, локально, y = 0) в точке. Ноль вне площадки и на тонком снегу.
+func get_flow(pos: Vector3) -> Vector3:
+	return _sim.flow_velocity(pos)
+
+
+## Закрыта ли точка: стена или за краем площадки.
+func is_blocked(pos: Vector3) -> bool:
+	return _sim.is_blocked(pos)
+
+
 func is_inside(pos: Vector3) -> bool:
 	return Vector2(pos.x, pos.z).length() <= RADIUS
 

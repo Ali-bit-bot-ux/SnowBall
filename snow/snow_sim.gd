@@ -19,8 +19,9 @@ const LAND_TIME := 1.2 # за столько секунд он оседает: �
 const KICK_TIME := 0.5 # столько секунд встряска подталкивает оставшийся снег
 const HALO_LAYERS := 2
 const STORM_RATE := 0.01 # метель: прирост глубины в секунду на каждую открытую клетку
-const STORM_MAX := 0.15 # больше нельзя: слой 0.3 + 0.15 должен быть заметно ниже 0.6, где тонут мыши
+const STORM_MAX := 0.08 # больше нельзя: слой 0.3 + 0.08 должен быть ниже 0.4, где тонут мыши (Mouse.BURY_DEPTH)
 const REST_FLUX := 1e-5 # потоки слабее этого считаем покоем
+const FLOW_MIN_DEPTH := 0.04 # тоньше этого скорость снега считаем нулевой
 
 var size: int
 var radius: float
@@ -396,3 +397,30 @@ func sample(array: PackedFloat32Array, pos: Vector3) -> float:
 	var top := lerpf(array[i], array[i + 1], tx)
 	var bottom := lerpf(array[i + size], array[i + size + 1], tx)
 	return lerpf(top, bottom, tz)
+
+## Скорость снега в точке (м/с, y = 0): средний поток рёбер клетки, делённый на глубину.
+## Вне площадки, у стены и на тонком снегу ноль. Дёшево: одна клетка, без билинейки.
+func flow_velocity(pos: Vector3) -> Vector3:
+	var x := int(floorf((pos.x + radius) / cell))
+	var z := int(floorf((pos.z + radius) / cell))
+	if x < 0 or x >= size or z < 0 or z >= size:
+		return Vector3.ZERO
+	var i := z * size + x
+	if open[i] == 0 or depth[i] < FLOW_MIN_DEPTH:
+		return Vector3.ZERO
+	var qx := flow[2 * i]
+	var qz := flow[2 * i + 1]
+	if x > 0:
+		qx += flow[2 * (i - 1)]
+	if z > 0:
+		qz += flow[2 * (i - size) + 1]
+	return Vector3(qx, 0.0, qz) * (0.5 / depth[i])
+
+
+## Закрыта ли точка: за краем площадки или внутри стены.
+func is_blocked(pos: Vector3) -> bool:
+	var x := int(floorf((pos.x + radius) / cell))
+	var z := int(floorf((pos.z + radius) / cell))
+	if x < 0 or x >= size or z < 0 or z >= size:
+		return true
+	return open[z * size + x] == 0

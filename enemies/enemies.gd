@@ -9,7 +9,8 @@ extends Node3D
 signal hero_hold_changed(hold: bool)
 
 const CATCH_REASON := "caught"
-const HOLD_RADIUS := 2.2 # м до цели: ближе король не пускает героя
+const HOLD_RADIUS := 2.2 # м до цели: здесь герой ждёт, пока не засыпаны король и мыши (у самой ёлки, у края, его засыпает свой же снег)
+const HINT_HEIGHT := 1.6 # м над героем висит подсказка
 const POP_COUNT := 16
 const FEAR_RADIUS := 2.2 # м: ближе страшной мыши герой замирает
 const FEAR_RELEASE := 2.6 # м: дальше этого идёт снова
@@ -31,6 +32,7 @@ var _afraid_t := 0.0
 var _plan := WavePlan.new()
 var _frozen := false
 var _lost_sent := false
+var _hint: Label3D
 
 
 func _ready() -> void:
@@ -79,6 +81,7 @@ func stop() -> void:
 	_lost_sent = false
 	_hero = null
 	_goal = null
+	_hint = null
 
 
 func is_holding() -> bool:
@@ -87,6 +90,7 @@ func is_holding() -> bool:
 
 func _physics_process(delta: float) -> void:
 	if _frozen or _hero == null:
+		_drop_hint()
 		return
 	var hero_pos := _local(_hero)
 	for mouse in mice:
@@ -94,6 +98,7 @@ func _physics_process(delta: float) -> void:
 	_check_caught(hero_pos)
 	_spawn_wave(delta)
 	_update_hold(hero_pos, delta)
+	_show_hint(hero_pos)
 
 
 func _check_caught(hero_pos: Vector3) -> void:
@@ -146,6 +151,37 @@ func _update_hold(hero_pos: Vector3, delta: float) -> void:
 	if hold != _hold:
 		_hold = hold
 		hero_hold_changed.emit(hold)
+
+
+## Пока герой стоит, над ним написано почему и что делать.
+## Подсказка живёт только пока герой стоит: без неё у Enemies нет лишних узлов.
+func _show_hint(hero_pos: Vector3) -> void:
+	if not _hold:
+		_drop_hint()
+		return
+	if _hint == null:
+		_hint = Label3D.new()
+		_hint.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_hint.no_depth_test = true
+		_hint.fixed_size = true
+		_hint.pixel_size = 0.0012
+		_hint.font_size = 30
+		_hint.outline_size = 10
+		_hint.modulate = Color(1.0, 0.93, 0.55)
+		add_child(_hint)
+	_hint.position = hero_pos + Vector3(0.0, HINT_HEIGHT, 0.0)
+	if king != null and king.state != Mouse.State.DEFEATED:
+		_hint.text = "Засыпь короля! %d/%d" % [king_count, Mouse.KING_LIVES]
+	elif _afraid:
+		_hint.text = "Ой, мышь! Засыпь её!"
+	else:
+		_hint.text = "Засыпь всех мышей!"
+
+
+func _drop_hint() -> void:
+	if _hint != null:
+		_hint.queue_free()
+		_hint = null
 
 
 ## emerge: вылезает из снега с всплеском и предупреждением (не первая волна).

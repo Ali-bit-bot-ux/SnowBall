@@ -7,12 +7,16 @@ const MOUSE_PATH := "res://art/mouse_model.tscn"
 const KING_PATH := "res://art/mouse_king_model.tscn"
 const MOUSE_HEIGHT := 0.6 # заглушка крупнее 0.4: с камеры шара мелкая мышь не читается
 const KING_HEIGHT := 1.1
-const VISUAL := 1.45 # во сколько раз заглушка больше базовой мыши
-const GREY := Color(0.6, 0.6, 0.68)
-const PINK := Color(1.0, 0.55, 0.68)
-const DARK := Color(0.05, 0.05, 0.08)
+const VISUAL := 1.74 # во сколько раз заглушка больше базовой мыши (1.45 и ещё на 20%)
+const KING_SCALE := 1.3 # король крупнее прежнего в 1.3 раза
+const GREY := Color(0.27, 0.28, 0.33) # тёмно-серая: на белом снегу силуэт читается
+const PINK := Color(1.0, 0.5, 0.64)
+const EAR := Color(1.0, 0.58, 0.7)
+const EYE := Color(1.0, 0.95, 0.8)
 const GOLD := Color(1.0, 0.8, 0.15)
 const RED := Color(0.78, 0.1, 0.14)
+const TOY := preload("res://art/toy.gdshader") # тот же материал, что у Щелкунчика
+static var _mats := {}
 
 
 static func build(king: bool) -> Node3D:
@@ -29,7 +33,7 @@ static func height(king: bool) -> float:
 static func _placeholder(king: bool) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Placeholder"
-	var k := (1.8 if king else 1.0) * VISUAL # король крупнее мыши
+	var k := (1.8 * KING_SCALE if king else 1.0) * VISUAL # король крупнее мыши
 	var s := Node3D.new() # всё в масштабе мыши, потом увеличим
 	s.scale = Vector3.ONE * k
 	root.add_child(s)
@@ -37,10 +41,10 @@ static func _placeholder(king: bool) -> Node3D:
 	_blob(s, "Head", Vector3(0, 0.2, -0.17), Vector3(0.2, 0.19, 0.22), GREY)
 	_blob(s, "Nose", Vector3(0, 0.19, -0.285), Vector3(0.06, 0.05, 0.05), PINK)
 	for side in [-1.0, 1.0]:
-		_blob(s, "Eye", Vector3(side * 0.055, 0.24, -0.255), Vector3(0.045, 0.05, 0.03), DARK)
-		var ear := _blob(s, "Ear", Vector3(side * 0.12, 0.34, -0.15), Vector3(0.19, 0.22, 0.035), GREY)
+		_blob(s, "Eye", Vector3(side * 0.06, 0.245, -0.25), Vector3(0.05, 0.055, 0.035), EYE)
+		var ear := _blob(s, "Ear", Vector3(side * 0.125, 0.345, -0.15), Vector3(0.22, 0.25, 0.04), EAR)
 		ear.rotation.z = side * -0.4
-		var inner := _blob(s, "EarInner", Vector3(side * 0.12, 0.34, -0.17), Vector3(0.13, 0.16, 0.03), PINK)
+		var inner := _blob(s, "EarInner", Vector3(side * 0.125, 0.345, -0.172), Vector3(0.14, 0.17, 0.03), Color(1.0, 0.78, 0.84))
 		inner.rotation.z = side * -0.4
 		_blob(s, "Paw", Vector3(side * 0.07, 0.03, -0.12), Vector3(0.06, 0.05, 0.09), PINK)
 	var tail := Node3D.new() # хвост: ось у основания, торчит назад (+Z)
@@ -58,11 +62,14 @@ static func _placeholder(king: bool) -> Node3D:
 
 
 static func _dress_king(s: Node3D) -> void:
-	var cape := _blob(s, "Cape", Vector3(0, 0.17, 0.12), Vector3(0.3, 0.3, 0.05), RED)
+	var cape := _blob(s, "Cape", Vector3(0, 0.15, 0.12), Vector3(0.4, 0.34, 0.06), RED)
 	cape.rotation.x = 0.3
+	var hem := _blob(s, "CapeHem", Vector3(0, 0.0, 0.17), Vector3(0.4, 0.035, 0.07), Color(0.95, 0.93, 0.88))
+	hem.rotation.x = 0.3
 	var crown := Node3D.new()
 	crown.name = "Crown"
 	crown.position = Vector3(0, 0.345, -0.17)
+	crown.scale = Vector3.ONE * 1.3
 	s.add_child(crown)
 	var ring := _blob(crown, "Ring", Vector3.ZERO, Vector3.ONE, GOLD)
 	var cyl := CylinderMesh.new()
@@ -108,7 +115,15 @@ static func _capsule(length: float, radius: float) -> CapsuleMesh:
 	return cap
 
 
-static func _mat(color: Color) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
+## Игрушечный материал: тёмный край и тёплая подсветка. Один на цвет, мыши делят его.
+static func _mat(color: Color) -> ShaderMaterial:
+	if _mats.has(color):
+		return _mats[color]
+	var mat := ShaderMaterial.new()
+	mat.shader = TOY
+	mat.set_shader_parameter("color", color)
+	mat.set_shader_parameter("roughness_value", 0.55 if color == GOLD else 0.75)
+	mat.set_shader_parameter("rim_dark", 0.4 if color == GOLD else 0.55)
+	mat.set_shader_parameter("back_light_strength", 0.4)
+	_mats[color] = mat
 	return mat

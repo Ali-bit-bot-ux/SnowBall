@@ -12,14 +12,16 @@ const GLASS_HEIGHT := 4.5
 const GLASS_BASE_Y := -0.18
 const STORM_DIR := Vector3(0.9, -1.0, 0.3)  # косой снос метели
 const STORM_SPEED := 4.0     # м/с вдоль направления
-const STREAK_WIDTH := 0.09
-const STREAK_LENGTH := 0.6
+const STREAK_WIDTH := 0.05
+const STREAK_LENGTH := 0.4
+const STORM_COLOR := Color(0.8, 0.88, 0.98, 0.62) # бледные тонкие полоски: герой виден сквозь метель
+const CALM_COLOR := Color(1, 1, 1, 0.9)
 const VIEW_DIR := Vector3(0.0, -0.695, -0.719)  # куда смотрит камера main.tscn
 const POINT_COUNT := 384
 const CALM_AMOUNT := 110
-const STORM_AMOUNT := 200
+const STORM_AMOUNT := 150
 const LOW_CALM_AMOUNT := 40
-const LOW_STORM_AMOUNT := 75
+const LOW_STORM_AMOUNT := 56
 const LOW_BURST_FLAKES := 420
 const BURST_SHADER := preload("res://snow/snow_burst.gdshader")
 const FLAKES := 1400         # снежинок в одном слое взрыва
@@ -179,6 +181,7 @@ func _apply_calm() -> void:
 		_setup_storm()
 	else:
 		_calm.mesh = _flake_mesh
+		_calm.color = CALM_COLOR
 		_calm.emission_points = _dome_points(Vector2.ZERO, SPAWN_RADIUS)
 		_calm.direction = Vector3.DOWN
 		_calm.initial_velocity_min = CALM_FALL * 0.8
@@ -201,6 +204,7 @@ func _setup_storm() -> void:
 	var drift := Vector2(dir.x, dir.z) / -dir.y * fall
 	var radius := SPAWN_RADIUS - drift.length() * 0.5 - 0.4
 	_calm.mesh = _streak_mesh
+	_calm.color = STORM_COLOR
 	_calm.emission_points = _dome_points(-drift * 0.5, radius)
 	_calm.direction = dir
 	_calm.initial_velocity_min = STORM_SPEED

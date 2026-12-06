@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="FontFile" path="res://ui/fonts/NotoSans-Regular.ttf" id="localization_font"]
+[ext_resource type="Script" path="res://art/mine_decor.gd" id="decor_script"]
 [ext_resource type="Script" path="res://levels/final_square.gd" id="LightTree"]
 
 [sub_resource type="StandardMaterial3D" id="snow_1"]
@@ -852,3 +853,6 @@ cast_shadow = 0
 position = Vector3(1.65, 0.306, -1.37)
 mesh = SubResource("box_52")
 cast_shadow = 0
+
+[node name="MineDecor" type="Node3D" parent="."]
+script = ExtResource("decor_script")

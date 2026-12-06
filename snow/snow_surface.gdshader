@@ -11,9 +11,9 @@ uniform sampler2D noise_val : filter_linear_mipmap, repeat_enable;  // R: выс
 uniform int grid_size = 64;
 uniform float radius = 5.0;
 
-// Сцена освещена холодным окружением, поэтому альбедо снега чуть тёплое: на экране выходит белым.
-uniform vec3 snow_color : source_color = vec3(1.0, 0.96, 0.9);
-uniform vec3 shadow_color : source_color = vec3(0.80, 0.87, 1.0);
+// Свет в сцене тёплый (ключевой из окна), поэтому альбедо снега чуть холодное и не 1.0: на экране выходит белым и не пересвечивается.
+uniform vec3 snow_color : source_color = vec3(0.86, 0.89, 0.95);
+uniform vec3 shadow_color : source_color = vec3(0.70, 0.79, 0.95);
 uniform vec3 floor_color : source_color = vec3(0.34, 0.27, 0.24);
 uniform vec3 ice_color : source_color = vec3(0.50, 0.76, 0.98);
 uniform vec3 ice_snow_color : source_color = vec3(0.60, 0.82, 1.0);

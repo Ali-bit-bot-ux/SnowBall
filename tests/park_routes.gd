@@ -50,6 +50,8 @@ func _play(tilt: Vector2, freeze: bool, frames: int) -> void:
 	_route = &""
 	_outcome = ""
 	_northmost = 0.0
+	# Тест проверяет только дороги парка: мышей (они есть с 6 декабря) убираем.
+	(_globe.get_node("Enemies") as Node).call("stop")
 	for frame in frames:
 		if not _outcome.is_empty():
 			break

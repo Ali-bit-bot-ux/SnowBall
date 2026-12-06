@@ -325,8 +325,7 @@ func _layout_corner_controls(button_h: float) -> void:
 
 ## Тёплое пятно за заголовком: одна текстура, без света.
 func _layout_glow(wide: bool, width: float) -> void:
-	var title_h := (_title.text.count("
-") + 1) * _title.get_theme_font_size("font_size") * 1.3
+	var title_h := (_title.text.count("\n") + 1) * _title.get_theme_font_size("font_size") * 1.3
 	var center_x := _box.position.x + (width * 0.36 if wide else width * 0.5)
 	var glow_size := Vector2(width * (1.7 if wide else 1.25), title_h * 2.6 + 80.0)
 	_menu_glow.size = glow_size

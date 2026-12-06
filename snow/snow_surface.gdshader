@@ -261,8 +261,11 @@ void fragment() {
 					break;
 				}
 				vec4 pr = prints[i];
-				float fade = 1.0 - clamp((print_time - pr.z) / 10.0, 0.0, 1.0);
 				vec2 dd = xz - pr.xy;
+				if (dot(dd, dd) > 0.16) {
+					continue;
+				}
+				float fade = 1.0 - clamp((print_time - pr.z) / 10.0, 0.0, 1.0);
 				float cy = cos(pr.w);
 				float sy = sin(pr.w);
 				vec2 al = vec2(dot(dd, vec2(sy, cy)), dot(dd, vec2(cy, -sy))) / vec2(0.13, 0.09);

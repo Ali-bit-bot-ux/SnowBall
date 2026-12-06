@@ -69,7 +69,7 @@ func _fit_menu() -> void:
 	if _menu_framing:
 		var wide := get_viewport().get_visible_rect().size.aspect() >= 1.46
 		_camera.h_offset = -3.65 if wide else 0.0
-		_camera.v_offset = PORTRAIT_LIFT if _is_portrait() else 0.0
+		_camera.v_offset = 0.0 if wide else PORTRAIT_LIFT # шар выше, когда меню стопкой (узкий и почти квадратный экран)
 		_camera.transform = _menu_view()
 
 

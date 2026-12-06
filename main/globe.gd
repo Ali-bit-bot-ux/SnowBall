@@ -58,9 +58,7 @@ func _process(delta: float) -> void:
 ## Только вид: след каждые FOOTPRINT_STEP метров пути героя. Левая и правая нога по очереди.
 func _update_footprints() -> void:
 	if _hero == null or not is_instance_valid(_hero):
-		_hero = find_child("Postman", true, false) as Node3D
-		if _hero == null:
-			return
+		return
 	var pos := _hero.position
 	if _print_from == Vector3.INF or pos.distance_to(_print_from) > FOOTPRINT_JUMP:
 		_print_from = pos
@@ -81,6 +79,7 @@ func load_level(scene: PackedScene) -> Node3D:
 	add_child(_level)
 	snow.setup(_level)
 	_print_from = Vector3.INF
+	_hero = find_child("Postman", true, false) as Node3D # один раз на уровень, не каждый кадр
 	return _level
 
 

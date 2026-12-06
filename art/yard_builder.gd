@@ -34,7 +34,9 @@ func _ready() -> void:
 		var block := get_parent().get_node_or_null(block_name) as Node3D
 		if block == null:
 			continue
-		var body := block.get_node("Structure") as MeshInstance3D
+		var body := block.get_node_or_null("Structure") as MeshInstance3D
+		if body == null:
+			continue
 		_house_parts(block.transform * body.transform, (body.mesh as BoxMesh).size, false, roofs, cornices, warm, cool)
 
 	_multi(_unit_cyl, _mat(SNOW, 0.95), roofs)
@@ -183,7 +185,9 @@ func _firs() -> void:
 			continue
 		var xfs: Array[Transform3D] = []
 		for t in trees:
-			xfs.append(t.transform * (t.get_node(NodePath(mi.name)) as Node3D).transform)
+			var tm := t.get_node_or_null(NodePath(mi.name)) as Node3D
+			if tm != null:
+				xfs.append(t.transform * tm.transform)
 		for e in extra:
 			xfs.append(e * mi.transform)
 		_multi(mi.mesh, null, xfs)

@@ -22,6 +22,13 @@ self.onmessage = async ({ data }) => {
         delegate = "CPU";
         detector = await create(delegate);
       }
+      // Прогрев: первый кадр на видеокарте готовится несколько секунд. Делаем его во время «Загрузки»,
+      // чтобы руки откликались сразу после включения жестов.
+      const warmCanvas = new OffscreenCanvas(64, 48);
+      warmCanvas.getContext("2d").fillRect(0, 0, 64, 48);
+      const warmFrame = warmCanvas.transferToImageBitmap();
+      detector.detectForVideo(warmFrame, 1); // время 1 мс: любой настоящий кадр позже
+      warmFrame.close();
       postMessage({ type: "ready", delegate });
     } else {
       const { landmarks } = detector.detectForVideo(frame, timestamp);

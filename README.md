@@ -1,6 +1,6 @@
 # SnowBall · Караганда в снежном шаре
 
-**[Играть]([LINK_VERCEL])**
+**[Играть]([[LINK_VERCEL]](https://snowball-karaganda.vercel.app/))**
 
 | Карагандинский двор | Центральный парк | Шахтёрская слава |
 |---|---|---|
@@ -66,7 +66,7 @@
 
 ## Команда
 
-[TEAM]
+benten
 
 Проект разработан с помощью ИИ-инструментов (OpenAI Codex).
 
@@ -90,9 +90,9 @@
 
 | Запись | Где звучит | Источник записи |
 |---|---|---|
-| «Танец феи Драже» · [sugar_plum.ogg](audio/music/sugar_plum.ogg) | Меню и двор | Европейский архив · [MUSOPEN_URL_1] |
-| «Вальс цветов» · [flowers.ogg](audio/music/flowers.ogg) | Центральный парк | Европейский архив · [MUSOPEN_URL_2] |
-| «Русский танец» (Трепак) · [russian_dance.ogg](audio/music/russian_dance.ogg) | Шахтёрская слава | Европейский архив · [MUSOPEN_URL_3] |
+| «Танец феи Драже» · [sugar_plum.ogg](audio/music/sugar_plum.ogg) | Меню и двор | Европейский архив · [[MUSOPEN_URL_1](https://musopen.org/music/2204-the-nutcracker-suite-op-71a/)] |
+| «Вальс цветов» · [flowers.ogg](audio/music/flowers.ogg) | Центральный парк | Европейский архив · [[MUSOPEN_URL_](https://musopen.org/music/2204-the-nutcracker-suite-op-71a/)2] |
+| «Русский танец» (Трепак) · [russian_dance.ogg](audio/music/russian_dance.ogg) | Шахтёрская слава | Европейский архив · [[MUSOPEN_URL_3](https://musopen.org/music/2204-the-nutcracker-suite-op-71a/)] |
 
 ### Эффекты и резервная музыка
 

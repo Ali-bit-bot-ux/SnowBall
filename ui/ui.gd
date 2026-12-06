@@ -65,10 +65,10 @@ func _ready() -> void:
 	_score.load_records()
 	_gestures.visible = OS.has_feature("web")
 	_gestures.pressed.connect(func() -> void:
-		Events.camera_toggled.emit(_camera_state in ["off", "denied"]))
-	Events.camera_toggled.connect(func(enabled: bool) -> void:
-		_camera_state = "waiting" if enabled else "off"
-		_update_gesture_button())
+		var enable := _camera_state in ["off", "denied"]
+		_camera_state = "waiting" if enable else "off"
+		_update_gesture_button()
+		Events.camera_toggled.emit(enable))
 	Events.camera_status.connect(func(status: String) -> void:
 		_camera_state = status
 		_update_gesture_button())
@@ -125,7 +125,8 @@ func _show_panel(text: String, buttons: Array[Button], front_menu := false, time
 	_playing = false
 	_front_menu = front_menu
 	_language.visible = front_menu
-	_gestures.visible = OS.has_feature("web") and front_menu
+	_gestures.visible = OS.has_feature("web")
+	_update_gesture_button()
 	_title.text = text
 	_menu_copy.visible = front_menu
 	_result_card.visible = not front_menu
@@ -162,7 +163,7 @@ func _on_district_travel_started(from: int, destination: int) -> void:
 	_playing = false
 	_shake_button.hide()
 	_language.hide()
-	_gestures.hide()
+	_gestures.visible = OS.has_feature("web")
 	_panel.hide()
 	_result_shade.hide()
 	_map_overlay.hide()
@@ -181,7 +182,8 @@ func _toggle_map(show_map: bool) -> void:
 	_panel.visible = not show_map
 	_map_overlay.visible = show_map
 	_language.visible = _front_menu and not show_map
-	_gestures.visible = OS.has_feature("web") and _front_menu and not show_map
+	_gestures.visible = OS.has_feature("web") and not show_map
+	_update_gesture_button()
 	if show_map:
 		_map_back.grab_focus()
 	else:
@@ -254,7 +256,7 @@ func _on_level_started(index: int) -> void:
 	_score.begin(_snow)
 	_playing = true
 	_language.hide()
-	_gestures.hide()
+	_gestures.visible = OS.has_feature("web")
 	_map_overlay.hide()
 	_travel_title.hide()
 	_panel.visible = false
@@ -324,6 +326,8 @@ func _translated_lines(key: String) -> String:
 
 
 func _update_gesture_button() -> void:
+	$GestureHelp.visible = _gestures.visible and _camera_state not in ["off", "waiting"]
+	$GestureHelp.text = tr("CAMERA_FALLBACK" if _camera_state == "denied" else "CAMERA_TILT")
 	_gestures.disabled = not HAND_INPUT.GESTURES_AVAILABLE
 	if _gestures.disabled:
 		_gestures.text = tr("CAMERA_SOON")
@@ -335,5 +339,5 @@ func _update_gesture_button() -> void:
 		"waiting":
 			key = "CAMERA_WAIT"
 		"denied":
-			key = "CAMERA_DENIED"
+			key = "CAMERA_OFF"
 	_gestures.text = tr(key)

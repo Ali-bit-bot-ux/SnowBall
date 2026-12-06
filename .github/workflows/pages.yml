@@ -35,22 +35,12 @@ jobs:
         shell: bash
         run: |
           godot="$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64"
-          "$godot" --headless --path . --import
-          mkdir -p build/web
-          "$godot" --headless --path . --export-release Web build/web/index.html
-          cp LICENSE build/web/SNOWBALL-LICENSE.txt
-          cp ui/fonts/LICENSE.txt build/web/NOTO-LICENSE.txt
-          touch build/web/.nojekyll
-          test -s build/web/index.html
-          test -s build/web/index.wasm
-          test -s build/web/index.pck
-          bytes=$(find build/web -type f -printf '%s\n' | awk '{sum += $1} END {print sum}')
-          echo "Web export: $bytes bytes"
-          test "$bytes" -le 100000000
+          GODOT_BIN="$godot" bash scripts/build_web.sh
+          touch web/.nojekyll
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: build/web
+          path: web
 
   deploy:
     needs: build

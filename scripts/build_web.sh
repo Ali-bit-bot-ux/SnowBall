@@ -42,12 +42,17 @@ cp web/vercel.json "$stage/site/"
 touch "$stage/site/.gdignore"
 cp LICENSE "$stage/site/SNOWBALL-LICENSE.txt"
 cp ui/fonts/LICENSE.txt "$stage/site/NOTO-LICENSE.txt"
+cp input/hand_tracking/hand_tracker.js input/hand_tracking/hand_worker.js "$stage/site/"
+cp -R input/hand_tracking/mediapipe "$stage/site/"
+for file in vision_bundle.mjs vision_wasm_internal.{js,wasm} vision_wasm_nosimd_internal.{js,wasm} hand_landmarker.task LICENSE.txt; do
+  test -s "$stage/site/mediapipe/$file"
+done
 
 bytes=0
-for file in "$stage/site/"*; do
+while IFS= read -r -d '' file; do
   count="$(wc -c < "$file")"
   bytes=$((bytes + count))
-done
+done < <(find "$stage/site" -type f -print0)
 if (( bytes > 100000000 )); then
   printf 'Web export exceeds 100 MB (%s bytes).\n' "$bytes" >&2
   exit 1

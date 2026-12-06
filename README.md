@@ -1,6 +1,6 @@
 # SnowBall · Караганда в снежном шаре
 
-**[Играть](https://snowball-karaganda.vercel.app/)**
+**[Играть](https://snowball-karaganda.netlify.app/)**
 
 | Карагандинский двор | Центральный парк | Шахтёрская слава |
 |---|---|---|

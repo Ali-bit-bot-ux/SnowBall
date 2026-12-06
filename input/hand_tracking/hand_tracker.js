@@ -1,14 +1,9 @@
 (function () {
   "use strict";
 
-  const VISION_BUNDLE_URL =
-    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs";
-  const VISION_WASM_URL =
-    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm";
-  const HAND_MODEL_URL =
-    "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
-
-  const DETECT_INTERVAL_MS = 55; // ~18 Hz inference to keep WebGL at 30+ FPS
+  const workerUrl = new URL("hand_worker.js", document.currentScript.src);
+  const DETECT_INTERVAL_MS = 1000 / 15;
+  const WORKER_TIMEOUT_MS = 20000;
   const GRACE_NO_HANDS_MS = 400;
   const DEADZONE = 0.09;
   const SMOOTH_TAU_S = 0.085;
@@ -40,8 +35,10 @@
   let enabled = false;
   let starting = false;
   let showPreview = true;
-  let landmarker = null;
-  let landmarkerPromise = null;
+  let worker = null;
+  let workerReady = false;
+  let framePending = false;
+  let watchdog = 0;
   let stream = null;
   let videoEl = null;
   let pipWrap = null;
@@ -90,9 +87,9 @@
       Object.assign(pipWrap.style, {
         position: "fixed",
         right: "14px",
-        bottom: "14px",
-        width: "168px",
-        height: "126px",
+        bottom: "92px",
+        width: "min(168px, 30vw)",
+        aspectRatio: "4 / 3",
         borderRadius: "12px",
         overflow: "hidden",
         border: "2px solid rgba(255,255,255,0.4)",
@@ -150,7 +147,7 @@
       pipBadge.textContent = state.hands >= 2 ? labels.two : labels.one;
     } else {
       pipWrap.style.borderColor = "rgba(255, 196, 86, 0.8)";
-      pipBadge.textContent = landmarker ? labels.show : labels.loading;
+      pipBadge.textContent = workerReady ? labels.show : labels.loading;
     }
   }
 
@@ -190,47 +187,34 @@
     }
   }
 
-  async function ensureLandmarker() {
-    if (landmarker) return landmarker;
-    if (landmarkerPromise) return landmarkerPromise;
+  function fail(version) {
+    if (version !== requestVersion) return;
+    stop();
+    state.status = "denied";
+  }
 
-    landmarkerPromise = (async () => {
-      const visionMod = await import(VISION_BUNDLE_URL);
-      const vision = await visionMod.FilesetResolver.forVisionTasks(VISION_WASM_URL);
-      try {
-        landmarker = await visionMod.HandLandmarker.createFromOptions(vision, {
-          baseOptions: {
-            modelAssetPath: HAND_MODEL_URL,
-            delegate: "GPU",
-          },
-          runningMode: "VIDEO",
-          numHands: 2,
-          minHandDetectionConfidence: 0.5,
-          minHandPresenceConfidence: 0.5,
-          minTrackingConfidence: 0.5,
-        });
-      } catch (_gpuErr) {
-        landmarker = await visionMod.HandLandmarker.createFromOptions(vision, {
-          baseOptions: {
-            modelAssetPath: HAND_MODEL_URL,
-            delegate: "CPU",
-          },
-          runningMode: "VIDEO",
-          numHands: 2,
-          minHandDetectionConfidence: 0.5,
-          minHandPresenceConfidence: 0.5,
-          minTrackingConfidence: 0.5,
-        });
+  function startWorker(version) {
+    worker = new Worker(workerUrl);
+    worker.onerror = () => fail(version);
+    worker.onmessageerror = () => fail(version);
+    worker.onmessage = ({ data }) => {
+      if (version !== requestVersion) return;
+      clearTimeout(watchdog);
+      if (data.type === "error") {
+        fail(version);
+      } else if (data.type === "ready") {
+        workerReady = true;
+        state.status = "no_hands";
+        lastDetectAt = -Infinity;
+        lastVideoTime = -1;
+        rafId = requestAnimationFrame(loop);
+      } else {
+        framePending = false;
+        processLandmarks(data.landmarks, data.timestamp);
       }
-      return landmarker;
-    })();
-
-    try {
-      return await landmarkerPromise;
-    } catch (err) {
-      landmarkerPromise = null;
-      throw err;
-    }
+    };
+    watchdog = setTimeout(() => fail(version), WORKER_TIMEOUT_MS);
+    worker.postMessage({ type: "start" });
   }
 
   function analyzeHand(lm) {
@@ -393,30 +377,31 @@
     if (!enabled) return;
     rafId = requestAnimationFrame(loop);
 
-    if (!videoEl || videoEl.readyState < 2) return;
-    if (now - lastDetectAt < DETECT_INTERVAL_MS) return;
-    if (videoEl.currentTime === lastVideoTime) return;
+    if (!workerReady || framePending || videoEl.readyState < 2 || document.hidden) return;
+    if (now - lastDetectAt < DETECT_INTERVAL_MS || videoEl.currentTime === lastVideoTime) return;
 
     lastDetectAt = now;
     lastVideoTime = videoEl.currentTime;
-
-    if (!landmarker) {
-      drawPreview(null, null);
-      updatePipVisibility();
-      return;
-    }
-
-    try {
-      const result = landmarker.detectForVideo(videoEl, now);
-      processLandmarks(result ? result.landmarks : null, now);
-    } catch (_err) {
-      // Ignore single-frame detection errors
-    }
+    framePending = true;
+    const version = requestVersion;
+    watchdog = setTimeout(() => fail(version), WORKER_TIMEOUT_MS);
+    createImageBitmap(videoEl).then(frame => {
+      if (version !== requestVersion) {
+        frame.close();
+        return;
+      }
+      try {
+        worker.postMessage({ type: "frame", frame, timestamp: now }, [frame]);
+      } catch (error) {
+        frame.close();
+        fail(version);
+      }
+    }).catch(() => fail(version));
   }
 
   async function start() {
     if (enabled || starting) return state.status;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    if (!navigator.mediaDevices?.getUserMedia || !window.Worker || !window.createImageBitmap) {
       state.status = "denied";
       return state.status;
     }
@@ -425,7 +410,7 @@
     const version = ++requestVersion;
     enabled = true;
     ensureElements();
-    state.status = "no_hands";
+    state.status = "waiting";
     updatePipVisibility();
 
     try {
@@ -446,25 +431,17 @@
 
       stream = nextStream;
       videoEl.srcObject = stream;
-      await videoEl.play();
-      updatePipVisibility();
-
-      // Load MediaPipe after webcam is active so the user gets immediate feedback
-      await ensureLandmarker();
-      if (version !== requestVersion) {
-        return state.status;
-      }
-
+      stream.getVideoTracks().forEach(track => track.addEventListener("ended", () => fail(version)));
       lastHandSeenAt = 0;
-      lastFrameAt = performance.now();
-      lastVideoTime = -1;
-      rafId = requestAnimationFrame(loop);
-    } catch (_err) {
+      lastFrameAt = 0;
+      watchdog = setTimeout(() => fail(version), WORKER_TIMEOUT_MS);
+      await videoEl.play();
       if (version !== requestVersion) return state.status;
-      enabled = false;
-      stopStream();
-      state.status = "denied";
+      clearTimeout(watchdog);
       updatePipVisibility();
+      startWorker(version);
+    } catch (_err) {
+      fail(version);
     } finally {
       if (version === requestVersion) starting = false;
     }
@@ -472,6 +449,11 @@
   }
 
   function stopStream() {
+    clearTimeout(watchdog);
+    worker?.terminate();
+    worker = null;
+    workerReady = false;
+    framePending = false;
     if (rafId) {
       cancelAnimationFrame(rafId);
       rafId = 0;
@@ -508,6 +490,8 @@
   function getStateJson() {
     return JSON.stringify(state);
   }
+
+  window.addEventListener("pagehide", stop);
 
   window.SnowBallHands = {
     start,

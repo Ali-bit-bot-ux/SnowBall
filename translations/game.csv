@@ -66,3 +66,5 @@ CAMERA_TWO,2 руки,2 hands,2 қол
 CAMERA_SHOW,Покажите руки,Show your hands,Қолыңызды көрсетіңіз
 CAMERA_LOAD,Загрузка…,Loading…,Жүктелуде…
 CAMERA_SOON,Скоро,Coming soon,Жақында
+CAMERA_FALLBACK,"Жесты недоступны, используй мышь",Gestures unavailable — use the mouse,Ыммен басқару қолжетімсіз — тінтуірді қолдан
+CAMERA_TILT,Ладонь влево/вправо = наклон,Move your palm left/right to tilt,Еңкейту үшін алақаныңды солға не оңға жылжыт

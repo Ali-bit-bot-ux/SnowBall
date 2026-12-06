@@ -1,6 +1,6 @@
 # SnowBall · Караганда в снежном шаре
 
-**[Играть](https://snowball-karaganda.vercel.app/)**
+**[Играть]([LINK_VERCEL])**
 
 | Карагандинский двор | Центральный парк | Шахтёрская слава |
 |---|---|---|
@@ -27,7 +27,25 @@
 | Ледок | Правая кнопка по снегу | Короткое касание снега |
 | Повтор | R или «Заново» | «Заново» |
 
-Жесты перед камерой есть в исходниках, в онлайн-версии отключены.
+## Управление жестами
+
+На HTTPS или localhost нажми **«Жесты выкл»** и разреши доступ к камере. **Ладонь влево/вправо = наклон.** Быстрые движения ладонью в разные стороны встряхивают шар, щипок делает ледок. Повторное нажатие выключает жесты и освобождает камеру. При отказе, отсутствии камеры или ошибке загрузки появится подсказка об управлении мышью.
+
+Жесты выключены при открытии игры. После нажатия браузер открывает камеру и загружает модель с того же сайта. Видеокадры обрабатываются локально в Web Worker с частотой до 15 раз в секунду.
+
+Файлы SDK взяты из [пакета Google MediaPipe Tasks Vision 0.10.18](https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.18). Модель взята из [хранилища Google, Hand Landmarker float16 v1](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task). Условия распространения этой модели нужно уточнить перед публикацией. Таблица показывает размеры файлов в `web/` в байтах.
+
+| Файл | Байты | Лицензия или статус |
+|---|---:|---|
+| `mediapipe/vision_bundle.mjs` | 139 953 | Apache 2.0 |
+| `mediapipe/vision_wasm_internal.js` | 203 819 | Apache 2.0 |
+| `mediapipe/vision_wasm_internal.wasm` | 9 502 124 | Apache 2.0 |
+| `mediapipe/vision_wasm_nosimd_internal.js` | 203 672 | Apache 2.0 |
+| `mediapipe/vision_wasm_nosimd_internal.wasm` | 9 376 240 | Apache 2.0 |
+| `mediapipe/LICENSE.txt` | 12 331 | Текст Apache 2.0 и уведомления |
+| `mediapipe/hand_landmarker.task` | 7 819 105 | **Нужно уточнить** |
+| `hand_tracker.js` | 14 270 | MIT (SnowBall) |
+| `hand_worker.js` | 985 | MIT (SnowBall) |
 
 ## Реализовано по ТЗ
 
@@ -38,7 +56,7 @@
 - [x] Управление мышью и клавиатурой, поддержка сенсорного экрана.
 - [x] Звёзды за прохождение и локальный рекорд по каждому району.
 - [x] Русский, английский и казахский языки.
-- [x] Web-сборка до 100 МБ, запуск в браузере с WebGL 2 без установки Godot.
+- [x] Web-сборка занимает **73,4 МБ** (лимит 100 МБ). Для запуска нужен браузер с WebGL 2.
 
 ## Локальный запуск
 
@@ -48,7 +66,7 @@
 
 ## Команда
 
-benten
+[TEAM]
 
 Проект разработан с помощью ИИ-инструментов (OpenAI Codex).
 
@@ -63,7 +81,6 @@ benten
 | Оригинальная геометрия районов, модели персонажей, шар, [эскиз](docs/screen.svg) и оформление карт | SnowBall contributors | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Геоданные OpenStreetMap распространяются по ODbL |
 | Код SnowBall | SnowBall contributors | [MIT](LICENSE) |
 | Движок Godot | [Godot Engine](https://godotengine.org/license/) | MIT и уведомления о компонентах движка |
-| MediaPipe Tasks Vision 0.10.18 | [Google MediaPipe](https://github.com/google-ai-edge/mediapipe/tree/v0.10.18), интеграция сохранена в исходниках | [Apache 2.0 для SDK](https://github.com/google-ai-edge/mediapipe/blob/v0.10.18/LICENSE). Модель исключена из Web-релиза |
 
 При использовании авторской графики укажи «SnowBall contributors, SnowBall» и [ссылку на CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Укажи изменения, если они есть. Для SFX, геоданных, шрифтов и сторонних записей действуют условия, указанные отдельно.
 
@@ -73,9 +90,9 @@ benten
 
 | Запись | Где звучит | Источник записи |
 |---|---|---|
-| «Танец феи Драже» · [sugar_plum.ogg](audio/music/sugar_plum.ogg) | Меню и двор | Европейский архив · [MUSOPEN_URL_1](https://musopen.org/music/2204-the-nutcracker-suite-op-71a/) |
-| «Вальс цветов» · [flowers.ogg](audio/music/flowers.ogg) | Центральный парк | Европейский архив · [MUSOPEN_URL_2](https://musopen.org/music/2204-the-nutcracker-suite-op-71a/) |
-| «Русский танец» (Трепак) · [russian_dance.ogg](audio/music/russian_dance.ogg) | Шахтёрская слава | Европейский архив · [MUSOPEN_URL_3](https://musopen.org/music/2204-the-nutcracker-suite-op-71a/) |
+| «Танец феи Драже» · [sugar_plum.ogg](audio/music/sugar_plum.ogg) | Меню и двор | Европейский архив · [MUSOPEN_URL_1] |
+| «Вальс цветов» · [flowers.ogg](audio/music/flowers.ogg) | Центральный парк | Европейский архив · [MUSOPEN_URL_2] |
+| «Русский танец» (Трепак) · [russian_dance.ogg](audio/music/russian_dance.ogg) | Шахтёрская слава | Европейский архив · [MUSOPEN_URL_3] |
 
 ### Эффекты и резервная музыка
 

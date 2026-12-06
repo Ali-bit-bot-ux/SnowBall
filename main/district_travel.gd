@@ -4,6 +4,12 @@ extends Node
 const CITY_SCENE := preload("res://art/karaganda_overview.tscn")
 const COVER := 0.13
 const ARRIVAL := 0.30
+const PORTRAIT_PULL := 0.66
+const PORTRAIT_LIFT := -4.2 # v_offset: шар выше, под ним место для кнопок
+const SWAY_ROLL := 0.020 # рад: лёгкое покачивание шара в меню
+const SWAY_PITCH := 0.012
+const SWAY_SPEED := 0.75 # рад/с
+const MENU_FLAKES := 28 # снежинок в воздухе меню (в игре их больше сотни)
 
 @onready var _camera: Camera3D = $"../Camera3D"
 @onready var _globe: Globe = $"../Globe"
@@ -14,6 +20,8 @@ var _city: Node3D
 var _star: Node3D
 var _flight: Tween
 var _menu_framing := false
+var _sway_time := 0.0
+var _calm_amount := 0 # сколько снежинок было до меню
 
 
 func _ready() -> void:
@@ -21,7 +29,15 @@ func _ready() -> void:
 	_star = _city.get_node("RouteStar")
 	_globe.add_child(_city)
 	_city.hide()
+	process_priority = 10 # после Globe: покачивание добавляется к его наклону
 	get_viewport().size_changed.connect(_fit_menu)
+
+
+func _process(delta: float) -> void:
+	if not _menu_framing or _flight != null:
+		return
+	_sway_time += delta * SWAY_SPEED
+	_globe.rotation += Vector3(sin(_sway_time * 0.8) * SWAY_PITCH, 0.0, sin(_sway_time) * SWAY_ROLL)
 
 
 func is_flying() -> bool:
@@ -33,14 +49,28 @@ func show_menu() -> void:
 	_menu_framing = true
 	_show_city(true)
 	_star.hide()
-	_camera.transform = _view(Vector3(0, -0.05, 0.32), Vector3(0, 12.65, 8.2))
+	_camera.transform = _menu_view()
 	_fit_menu()
+
+
+func _menu_view() -> Transform3D:
+	var focus := Vector3(0, 0.55, 0.3)
+	var origin := Vector3(0, 8.5, 13.8)
+	if _is_portrait():
+		origin = focus + (origin - focus) * PORTRAIT_PULL # на узком экране шар ближе, чтобы занять ширину
+	return _view(focus, origin)
+
+
+func _is_portrait() -> bool:
+	return get_viewport().get_visible_rect().size.aspect() < 1.0
 
 
 func _fit_menu() -> void:
 	if _menu_framing:
 		var wide := get_viewport().get_visible_rect().size.aspect() >= 1.46
 		_camera.h_offset = -3.65 if wide else 0.0
+		_camera.v_offset = PORTRAIT_LIFT if _is_portrait() else 0.0
+		_camera.transform = _menu_view()
 
 
 func reset_for_level() -> void:
@@ -49,6 +79,7 @@ func reset_for_level() -> void:
 	_show_city(false)
 	_camera.transform = _play_view
 	_camera.h_offset = 0.0
+	_camera.v_offset = 0.0
 
 
 func cancel() -> void:
@@ -76,6 +107,7 @@ func fly(from: int, destination: int, depart: Callable, prepare: Callable, arriv
 
 	_flight.tween_property(_camera, "transform", _district_view(destination), 0.71)
 	_flight.parallel().tween_property(_camera, "h_offset", 0.0, 0.71)
+	_flight.parallel().tween_property(_camera, "v_offset", 0.0, 0.71)
 	_flight.parallel().tween_property(_star, "position", _stop_position(destination) + Vector3.UP * 0.42, 0.71)
 	_fade_to(1.0, COVER)
 	_flight.tween_callback(_prepare_arrival.bind(prepare))
@@ -96,6 +128,7 @@ func _prepare_arrival(prepare: Callable) -> void:
 	prepare.call()
 	_camera.transform = _wide_play_view()
 	_camera.h_offset = 0.0
+	_camera.v_offset = 0.0
 
 
 func _arrive(arrive: Callable) -> void:
@@ -110,7 +143,18 @@ func _fade_to(alpha: float, duration: float) -> void:
 
 func _show_city(show: bool) -> void:
 	_city.visible = show
-	_globe.snow.visible = not show
+	# В меню снега на земле нет, но редкие снежинки в воздухе остаются.
+	for part: Node3D in _globe.snow.get_children():
+		part.visible = part.name == &"Air" or not show
+	var calm := _globe.snow.get_node_or_null("Air/Calm") as CPUParticles3D
+	if calm != null:
+		if show and _calm_amount == 0:
+			_calm_amount = calm.amount
+		if _calm_amount > 0:
+			calm.amount = MENU_FLAKES if show else _calm_amount
+			if not show:
+				_calm_amount = 0
+			calm.restart()
 	_globe.snow.set_physics_process(not show)
 
 

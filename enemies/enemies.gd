@@ -10,7 +10,7 @@ signal hero_hold_changed(hold: bool)
 
 const CATCH_REASON := "caught"
 const HOLD_RADIUS := 2.2 # м до цели: здесь герой ждёт, пока не засыпаны король и мыши (у самой ёлки, у края, его засыпает свой же снег)
-const HINT_HEIGHT := 1.6 # м над героем висит подсказка
+const HINT_HEIGHT := 2.3 # м над героем висит подсказка (герой увеличен в 1.5 раза)
 const POP_COUNT := 16
 const FEAR_RADIUS := 2.2 # м: ближе страшной мыши герой замирает
 const FEAR_RELEASE := 2.6 # м: дальше этого идёт снова

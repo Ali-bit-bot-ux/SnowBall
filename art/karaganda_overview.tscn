@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="FontFile" path="res://ui/fonts/NotoSans-Regular.ttf" id="localization_font"]
+[ext_resource type="FontFile" path="res://ui/fonts/NotoSerif-Bold.ttf" id="localization_font"]
 [sub_resource type="StandardMaterial3D" id="winter_ground_1"]
 albedo_color = Color(0.88235, 0.92941, 0.9451, 1)
 metallic = 0
@@ -338,15 +338,17 @@ cast_shadow = 0
 
 [node name="DistrictName" type="Label3D" parent="Stops/Stop1"]
 font = ExtResource("localization_font")
-position = Vector3(0.12, 0.31, -0.23)
+position = Vector3(0.45, 0.5, -0.3)
 billboard = 1
 text = "SIGN_YARD"
-font_size = 52
-pixel_size = 0.0054
-outline_size = 14
-modulate = Color(1, 0.87843, 0.63922, 1)
-outline_modulate = Color(0.08235, 0.17255, 0.25098, 1)
-alpha_cut = 1
+no_depth_test = true
+texture_filter = 5
+font_size = 80
+pixel_size = 0.0033
+outline_size = 9
+modulate = Color(1, 0.93, 0.76, 1)
+outline_modulate = Color(0.03, 0.06, 0.11, 0.45)
+alpha_cut = 0
 
 [node name="Stop2" type="Marker3D" parent="Stops"]
 position = Vector3(-0.703, 0.45, 0.83375)
@@ -358,15 +360,17 @@ cast_shadow = 0
 
 [node name="DistrictName" type="Label3D" parent="Stops/Stop2"]
 font = ExtResource("localization_font")
-position = Vector3(-0.57, 0.27, 0.13)
+position = Vector3(-0.5, 0.5, 0.2)
 billboard = 1
 text = "SIGN_CENTRAL"
-font_size = 52
-pixel_size = 0.0054
-outline_size = 14
-modulate = Color(1, 0.87843, 0.63922, 1)
-outline_modulate = Color(0.08235, 0.17255, 0.25098, 1)
-alpha_cut = 1
+no_depth_test = true
+texture_filter = 5
+font_size = 80
+pixel_size = 0.0033
+outline_size = 9
+modulate = Color(1, 0.93, 0.76, 1)
+outline_modulate = Color(0.03, 0.06, 0.11, 0.45)
+alpha_cut = 0
 
 [node name="Stop3" type="Marker3D" parent="Stops"]
 position = Vector3(1.35468, 0.45, -0.9081)
@@ -378,15 +382,17 @@ cast_shadow = 0
 
 [node name="DistrictName" type="Label3D" parent="Stops/Stop3"]
 font = ExtResource("localization_font")
-position = Vector3(0.42, 0.27, 0.04)
+position = Vector3(0.75, 0.5, 0.0)
 billboard = 1
 text = "SIGN_MONUMENT"
-font_size = 52
-pixel_size = 0.0054
-outline_size = 14
-modulate = Color(1, 0.87843, 0.63922, 1)
-outline_modulate = Color(0.08235, 0.17255, 0.25098, 1)
-alpha_cut = 1
+no_depth_test = true
+texture_filter = 5
+font_size = 80
+pixel_size = 0.0033
+outline_size = 9
+modulate = Color(1, 0.93, 0.76, 1)
+outline_modulate = Color(0.03, 0.06, 0.11, 0.45)
+alpha_cut = 0
 
 [node name="TravelRoute" type="MultiMeshInstance3D" parent="."]
 multimesh = SubResource("TravelRoute_41")

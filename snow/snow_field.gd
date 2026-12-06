@@ -59,6 +59,13 @@ func setup(level: Node3D) -> void:
 	_storm = _has_storm(level)
 	_air.set_storm(_storm)
 	_reset(_boxes(level, "snow_wall"), _boxes(level, "pit"))
+	_surface.clear_prints()
+	SnowContacts.rebuild(self, level, _surface.surface_texture(), GRID_SIZE, RADIUS)
+
+
+## Только для вида: след ноги (локальная точка и угол движения). Снег не меняет.
+func add_footprint(pos: Vector3, yaw: float) -> void:
+	_surface.add_print(Vector2(pos.x, pos.z), yaw)
 
 
 ## Идёт ли метель (включает уровень группой "storm").

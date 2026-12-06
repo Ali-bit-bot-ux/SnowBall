@@ -8,6 +8,8 @@ const SEGMENTS := 160
 const SKIRT_BOTTOM := -1.2
 const SHADER := preload("res://snow/snow_surface.gdshader")
 const NOISE_SIZE := 128
+const MAX_PRINTS := 24
+const PRINT_LIFE := 10.0 # парное значение в шейдере
 const GRAD_ENCODE := 0.16 # std градиента в текстуре, парный GRAD_DECODE в шейдере
 
 var _size := 64
@@ -19,6 +21,11 @@ var _ground_tex: ImageTexture
 var _flow_image: Image
 var _flow_tex: ImageTexture
 var _material: ShaderMaterial
+var _prints := PackedVector4Array() # кольцо следов: xz, время рождения, угол
+var _print_next := 0
+var _print_count := 0
+var _print_clock := 0.0
+var _print_last := 0.0
 
 
 ## Один раз: строит меш и текстуры. size это клеток по стороне сетки.
@@ -39,9 +46,44 @@ func setup(size: int, radius: float) -> void:
 	_material.set_shader_parameter("ground_tex", _ground_tex)
 	_material.set_shader_parameter("grid_size", size)
 	_material.set_shader_parameter("radius", radius)
+	_prints.resize(MAX_PRINTS)
+	_material.set_shader_parameter("prints", _prints)
+	set_process(false)
 	mesh = _build_mesh()
 	material_override = _material
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _process(delta: float) -> void:
+	_print_clock += delta
+	if _print_clock - _print_last > PRINT_LIFE:
+		clear_prints()
+		return
+	_material.set_shader_parameter("print_time", _print_clock)
+
+
+## Текстура высот (для теней у построек).
+func surface_texture() -> Texture2D:
+	return _surface_tex
+
+
+## След ноги: pos локальная точка (xz), yaw угол движения (вперёд = (sin, cos) по x, z).
+func add_print(pos: Vector2, yaw: float) -> void:
+	_prints[_print_next] = Vector4(pos.x, pos.y, _print_clock, yaw)
+	_print_next = (_print_next + 1) % MAX_PRINTS
+	_print_count = mini(_print_count + 1, MAX_PRINTS)
+	_print_last = _print_clock
+	_material.set_shader_parameter("prints", _prints)
+	_material.set_shader_parameter("print_count", _print_count)
+	_material.set_shader_parameter("print_time", _print_clock)
+	set_process(true)
+
+
+func clear_prints() -> void:
+	_print_count = 0
+	_print_next = 0
+	_material.set_shader_parameter("print_count", 0)
+	set_process(false)
 
 
 ## Редко: сброс уровня, заморозка. ground: пол, ice: 0 или 1.

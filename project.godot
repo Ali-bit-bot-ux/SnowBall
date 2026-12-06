@@ -29,3 +29,9 @@ window/stretch/aspect="expand"
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+lights_and_shadows/directional_shadow/size=2048
+
+[internationalization]
+
+locale/fallback="ru"
+locale/translations=PackedStringArray("res://translations/game.ru.translation", "res://translations/game.en.translation", "res://translations/game.kk.translation")

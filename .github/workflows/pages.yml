@@ -1,0 +1,67 @@
+name: Publish SnowBall to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: "4.7.2"
+      XDG_DATA_HOME: ${{ runner.temp }}/godot-data
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot and the single-threaded Web template
+        shell: bash
+        run: |
+          release="${GODOT_VERSION}-stable"
+          upstream="https://github.com/godotengine/godot-builds/releases/download/$release"
+          prefix="Godot_v$release"
+          curl --fail --location --retry 3 "$upstream/${prefix}_linux.x86_64.zip" --output "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          curl --fail --location --retry 3 "$upstream/${prefix}_export_templates.tpz" --output "$RUNNER_TEMP/templates.tpz"
+          template_dir="$XDG_DATA_HOME/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$template_dir"
+          unzip -j "$RUNNER_TEMP/templates.tpz" templates/web_nothreads_release.zip -d "$template_dir"
+
+      - name: Export Web release
+        shell: bash
+        run: |
+          godot="$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          "$godot" --headless --path . --import
+          mkdir -p build/web
+          "$godot" --headless --path . --export-release Web build/web/index.html
+          cp LICENSE build/web/SNOWBALL-LICENSE.txt
+          cp ui/fonts/LICENSE.txt build/web/NOTO-LICENSE.txt
+          touch build/web/.nojekyll
+          test -s build/web/index.html
+          test -s build/web/index.wasm
+          test -s build/web/index.pck
+          bytes=$(find build/web -type f -printf '%s\n' | awk '{sum += $1} END {print sum}')
+          echo "Web export: $bytes bytes"
+          test "$bytes" -le 100000000
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -31,9 +31,11 @@ const TURN_SPEED := 10.0
 
 const STEER_ANGLES_DEG := [0.0, 25.0, -25.0, 50.0, -50.0, 75.0, -75.0]
 const NUTCRACKER_SCENE := "res://art/nutcracker_model.tscn"
+const RouteChoice := preload("res://game/route_choice.gd")
 
 var _snow: SnowField
 var _goal := Vector3.ZERO
+var _route_choice: RouteChoice
 var _time := 0.0
 var _gifts := 0
 var _ice := 0
@@ -50,6 +52,10 @@ var _fall_vel := 0.0
 @onready var _postman: Node3D = $Postman
 
 
+func elapsed_time() -> float:
+	return _time
+
+
 func _ready() -> void:
 	_setup_model()
 	Events.ice_requested.connect(_on_ice_requested)
@@ -61,6 +67,8 @@ func _ready() -> void:
 func start(level: Node3D, snow: SnowField) -> void:
 	_snow = snow
 	_goal = (level.get_node("Goal") as Node3D).position
+	var layout := level.get_node_or_null("Routes") as Node3D
+	_route_choice = RouteChoice.new(level, layout, _goal) if layout != null else null
 	var start_pos := (level.get_node("Start") as Node3D).position
 	_postman.position = Vector3(start_pos.x, _snow.get_height(start_pos), start_pos.z)
 	_postman.rotation = Vector3.ZERO
@@ -91,6 +99,7 @@ func start(level: Node3D, snow: SnowField) -> void:
 func stop() -> void:
 	_running = false
 	_falling = false
+	_route_choice = null
 	_postman.visible = false
 
 
@@ -114,13 +123,22 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var pos := _postman.position
-	var to_goal := Vector2(_goal.x - pos.x, _goal.z - pos.z)
-	if to_goal.length() <= GOAL_REACH_DIST:
+	var target := _goal
+	if _route_choice != null:
+		target = _route_choice.target(pos, _snow, PIT_FLOOR_LIMIT, CLIFF_DROP)
+	if target == Vector3.INF:
+		_apply_flow_slide(delta)
+		_sync_standing_height()
+		if not _falling and _bury_timer <= 0.25:
+			_emit_state("idle")
+		return
+	var to_target := Vector2(target.x - pos.x, target.z - pos.z)
+	if target == _goal and to_target.length() <= GOAL_REACH_DIST:
 		_postman.position = Vector3(_goal.x, _snow.get_height(_goal), _goal.z)
 		_win()
 		return
 
-	var desired_dir := Vector3(to_goal.x, 0.0, to_goal.y).normalized()
+	var desired_dir := Vector3(to_target.x, 0.0, to_target.y).normalized()
 	var move_dir := _pick_move_dir(pos, desired_dir)
 	if move_dir == Vector3.ZERO:
 		_apply_flow_slide(delta)

@@ -159,12 +159,12 @@ func _test_hold_until_waves_over() -> void:
 
 
 func _test_king_helpers() -> void:
-	var far := Vector3(-4, 0, 3)
+	# Test helper spawning without letting a random landing end the entire level.
+	var far := Vector3(-6, 0, 4.5)
 	_begin([], Vector3(3, 0, -2), far)
 	var king: Mouse = t._enemies.king
 	var counts: Array[int] = []
 	for want in 3:
-		t._hero.position = far
 		var ok: bool = await t._until(func() -> bool: return king.state == Mouse.State.RUN and king.get("_immune") <= 0.0, 20.0)
 		t._check(ok, "помощники: король бежит перед засыпанием %d" % (want + 1))
 		_bury(king)

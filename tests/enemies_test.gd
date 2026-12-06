@@ -65,6 +65,8 @@ func _begin(mice: Array[Vector3], king: Variant = null, walls: Array = [], hero_
 	packed.pack(root)
 	root.free()
 	var level := _globe.load_level(packed)
+	# Direct fixture loads skip hiding the overview, which normally resumes snow updates.
+	_globe.snow.set_physics_process(true)
 	_hero.position = hero_at
 	_lost.clear()
 	_king_events.clear()
@@ -190,7 +192,8 @@ func _test_walls() -> void:
 
 
 func _test_king() -> void:
-	_begin([Vector3(3, 0, 2.5)], Vector3(3, 0, -2), [], Vector3(-4, 0, 3))
+	# Keep the test target beyond the enemies' reachable radius during random leaps.
+	_begin([Vector3(3, 0, 2.5)], Vector3(3, 0, -2), [], Vector3(-6, 0, 4.5))
 	await _settle()
 	var king := _enemies.king
 	_check(king != null and king.is_king, "король создан")
@@ -199,11 +202,11 @@ func _test_king() -> void:
 	_set_depth(helper.position, 0.8, 0.9)
 	await _until(func() -> bool: return helper.state == Mouse.State.BURIED, 1.0)
 	for want in 3:
-		_hero.position = Vector3(-4, 0, 3) # герой дальше от короля, тест не про поимку
 		var ok := await _until(func() -> bool: return king.state == Mouse.State.RUN and king._immune <= 0.0, 20.0)
 		_check(ok, "король бежит перед засыпанием %d" % (want + 1))
 		_set_depth(king.position, 0.8, 0.9)
-		await _until(func() -> bool: return _king_events.size() > want, 1.0)
+		var buried := await _until(func() -> bool: return _king_events.size() > want, 1.0)
+		_check(buried and _enemies.king_count == want + 1, "счёт короля после засыпания %d" % (want + 1))
 		_set_depth(king.position, 1.0, 0.3)
 		WavesCases.bury_others(self, king) # помощники короля не мешают счёту
 		if want == 0:
@@ -226,7 +229,7 @@ func _test_hold_and_restart() -> void:
 	_begin([], Vector3(3.5, 0, -3), [], Vector3(1.0, 0, 0))
 	await _frames(5)
 	_check(_holds == [true] and _enemies.is_holding(), "король жив, герой у цели: держим")
-	_check(_enemies._hint != null and _enemies._hint.text.contains("0/3"), "над героем подсказка про короля")
+	_check(_enemies._hint != null and _enemies._hint.text == tr("HOLD_KING"), "над героем подсказка про короля")
 	_main.call("_on_hero_hold_changed", true)
 	var session: Node = _main.get("_session")
 	_check(not session.is_physics_processing(), "main останавливает героя")

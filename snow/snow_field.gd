@@ -89,6 +89,11 @@ func get_height(pos: Vector3) -> float:
 	return _sim.sample(_sim.surface, pos)
 
 
+## Read-only accounting for the result screen: current snow and storm additions.
+func snow_inventory() -> Vector2:
+	return Vector2(_sim.total(), _sim.added_total)
+
+
 ## Толщина снега в точке (рыхлый + лёд). За краем площадки ноль.
 func get_depth(pos: Vector3) -> float:
 	if not is_inside(pos):

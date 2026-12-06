@@ -3,6 +3,8 @@ extends Node3D
 ## Шар. Всё, что внутри (снег, уровень, почтальон), наклоняется вместе с ним.
 ## Поворачивает шар только этот скрипт.
 
+signal shake_accepted
+
 const TILT_SMOOTHNESS := 16.0
 const JOLT_HZ := 10.0 # частота тряски шара
 const JOLT_TAU := 0.13 # за столько секунд размах падает в e раз (за 0.45 с почти замирает)
@@ -27,6 +29,7 @@ var _jolt_rot_v := Vector3.ZERO
 var _jolt_count := 0
 var _shake_wait := 0.0 # сколько ещё шар не принимает встряску
 var _wobble_wait := 0.0
+var _controls_enabled := true
 
 @onready var snow: SnowField = $SnowField
 
@@ -66,8 +69,15 @@ func clear_level() -> void:
 	_level = null
 
 
+func set_controls_enabled(enabled: bool) -> void:
+	_controls_enabled = enabled
+	if not enabled:
+		_target_tilt = Vector2.ZERO
+
+
 func _on_tilt_changed(tilt: Vector2) -> void:
-	_target_tilt = tilt.clamp(-Vector2.ONE, Vector2.ONE)
+	if _controls_enabled:
+		_target_tilt = tilt.clamp(-Vector2.ONE, Vector2.ONE)
 
 
 ## Через сколько секунд шар снова примет встряску (для индикатора). 0: готов.
@@ -76,6 +86,8 @@ func shake_ready_in() -> float:
 
 
 func _on_shake_requested(power: float) -> void:
+	if not _controls_enabled:
+		return
 	var p := clampf(power, 0.0, 1.0)
 	if _shake_wait > 0.0:
 		# не готов: снегу ничего, только дрожь, чтобы игрок понял
@@ -88,6 +100,7 @@ func _on_shake_requested(power: float) -> void:
 	snow.shake(power)
 	_add_jolt(p)
 	_apply_transform()
+	shake_accepted.emit()
 
 
 ## Толчок: добавляет скорость затухающим колебаниям, поэтому повторные встряски складываются плавно.

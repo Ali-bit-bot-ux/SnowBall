@@ -7,14 +7,20 @@ extends Node3D
 
 const TOP_Y := 4.0           # высота, с которой падает тихий снег
 const SPAWN_RADIUS := 4.3    # зона появления: почти вся площадка
+const GLASS_RADIUS := 5.075  # совпадает с art/globe_shell.tscn
+const GLASS_HEIGHT := 4.5
+const GLASS_BASE_Y := -0.18
 const STORM_DIR := Vector3(0.9, -1.0, 0.3)  # косой снос метели
 const STORM_SPEED := 4.0     # м/с вдоль направления
 const STREAK_WIDTH := 0.09
 const STREAK_LENGTH := 0.6
-const VIEW_DIR := Vector3(0.0, -0.64, -0.77)  # куда смотрит камера main.tscn
+const VIEW_DIR := Vector3(0.0, -0.695, -0.719)  # куда смотрит камера main.tscn
 const POINT_COUNT := 384
 const CALM_AMOUNT := 110
 const STORM_AMOUNT := 200
+const LOW_CALM_AMOUNT := 40
+const LOW_STORM_AMOUNT := 75
+const LOW_BURST_FLAKES := 420
 const BURST_SHADER := preload("res://snow/snow_burst.gdshader")
 const FLAKES := 1400         # снежинок в одном слое взрыва
 const PUFFS := 56            # клубов белой пелены в слое
@@ -27,6 +33,7 @@ const CALM_FALL := 0.55      # м/с вниз
 @export var streak_material: Material
 
 var _storm := false
+var _low_density := false
 var _flake_mesh: Mesh
 var _streak_mesh: Mesh
 
@@ -157,6 +164,14 @@ func set_storm(enabled: bool) -> void:
 	_apply_calm()
 
 
+## Changes the rendered particles. SnowField and SnowSim keep their full update rates.
+func reduce_visual_density() -> void:
+	_low_density = true
+	_calm.amount = LOW_STORM_AMOUNT if _storm else LOW_CALM_AMOUNT
+	for layer in _layers:
+		layer.multimesh.visible_instance_count = PUFFS + LOW_BURST_FLAKES
+
+
 ## Настройки тихого снегопада или метели.
 func _apply_calm() -> void:
 	_calm.emission_shape = CPUParticles3D.EMISSION_SHAPE_POINTS
@@ -164,16 +179,16 @@ func _apply_calm() -> void:
 		_setup_storm()
 	else:
 		_calm.mesh = _flake_mesh
-		_calm.emission_points = _disc_points(Vector2.ZERO, SPAWN_RADIUS, TOP_Y - 0.3, TOP_Y)
+		_calm.emission_points = _dome_points(Vector2.ZERO, SPAWN_RADIUS)
 		_calm.direction = Vector3.DOWN
 		_calm.initial_velocity_min = CALM_FALL * 0.8
 		_calm.initial_velocity_max = CALM_FALL * 1.2
-		_calm.spread = 25.0
+		_calm.spread = 10.0
 		_calm.orbit_velocity_min = 0.03
 		_calm.orbit_velocity_max = 0.09
 		_calm.lifetime_randomness = 0.1
 		_calm.lifetime = (TOP_Y - 0.1) / CALM_FALL
-		_calm.amount = CALM_AMOUNT
+		_calm.amount = LOW_CALM_AMOUNT if _low_density else CALM_AMOUNT
 	_calm.preprocess = _calm.lifetime
 	_calm.restart()
 	_calm.emitting = true
@@ -186,7 +201,7 @@ func _setup_storm() -> void:
 	var drift := Vector2(dir.x, dir.z) / -dir.y * fall
 	var radius := SPAWN_RADIUS - drift.length() * 0.5 - 0.4
 	_calm.mesh = _streak_mesh
-	_calm.emission_points = _disc_points(-drift * 0.5, radius, TOP_Y - 0.3, TOP_Y)
+	_calm.emission_points = _dome_points(-drift * 0.5, radius)
 	_calm.direction = dir
 	_calm.initial_velocity_min = STORM_SPEED
 	_calm.initial_velocity_max = STORM_SPEED
@@ -195,17 +210,20 @@ func _setup_storm() -> void:
 	_calm.orbit_velocity_max = 0.0
 	_calm.lifetime_randomness = 0.0
 	_calm.lifetime = fall / (STORM_SPEED * -dir.y)
-	_calm.amount = STORM_AMOUNT
+	_calm.amount = LOW_STORM_AMOUNT if _low_density else STORM_AMOUNT
 
 
-## Равномерные точки в диске радиуса radius с центром center (x, z) на высоте между y_min и y_max.
-func _disc_points(center: Vector2, radius: float, y_min: float, y_max: float) -> PackedVector3Array:
+## Точки рождения под стеклом. У стенок снежинки появляются ниже.
+func _dome_points(center: Vector2, radius: float) -> PackedVector3Array:
 	var points := PackedVector3Array()
 	points.resize(POINT_COUNT)
 	for i in POINT_COUNT:
 		var angle := randf() * TAU
 		var dist := sqrt(randf()) * radius
-		points[i] = Vector3(center.x + cos(angle) * dist, lerpf(y_min, y_max, randf()), center.y + sin(angle) * dist)
+		var p := center + Vector2(cos(angle), sin(angle)) * dist
+		var radial_fraction := p.length() / GLASS_RADIUS
+		var ceiling := GLASS_BASE_Y + GLASS_HEIGHT * sqrt(maxf(0.0, 1.0 - radial_fraction * radial_fraction))
+		points[i] = Vector3(p.x, ceiling - randf_range(0.35, 0.65), p.y)
 	return points
 
 

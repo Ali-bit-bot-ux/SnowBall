@@ -1,10 +1,11 @@
 extends CanvasLayer
 ## Web rendering budget. The selected stage lasts until the game is reloaded.
 
-const SAMPLE_USEC := 3_000_000
-const LEVEL_WARMUP_USEC := 5_000_000
+const SAMPLE_USEC := 2_000_000
+const LEVEL_WARMUP_USEC := 2_000_000
 const MIN_FPS := 40.0
-const LAST_STAGE := 3
+const LAST_STAGE := 4
+const LOW_RES_SCALE := 0.75 # ступень 4: 3D рисуется в 75% разрешения, интерфейс остаётся чётким
 
 var _auto_quality := OS.has_feature("web")
 var _playing := false
@@ -140,3 +141,5 @@ func _lower_quality() -> void:
 				material.set_shader_parameter("simple_glass", true)
 				dome.material = material
 				_glass.mesh = dome
+		4:
+			get_viewport().scaling_3d_scale = LOW_RES_SCALE

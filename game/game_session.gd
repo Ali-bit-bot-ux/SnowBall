@@ -4,7 +4,7 @@ extends Node3D
 ## Все позиции локальные относительно шара (position, не global_position).
 ## Функции start и stop вызывает main, их имена и узел Postman не меняем.
 
-const WALK_SPEED := 0.21 # ~30 с на двор (6.3 м) и ~35 с на парк
+const WALK_SPEED := 0.26 # ~24 с на двор (6.3 м); было 0.21, герой казался медленным
 const GOAL_REACH_DIST := 0.14
 const ICE_CHARGES := 3
 const ICE_RADIUS := 0.8

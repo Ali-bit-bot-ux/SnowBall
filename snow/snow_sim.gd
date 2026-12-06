@@ -294,7 +294,8 @@ func step(dt: float, tilt: Vector2) -> bool:
 		f[k] = q
 		if aq > REST_FLUX:
 			busy = true
-			fastest = maxf(fastest, aq / dd)
+			if dd > FLOW_MIN_DEPTH: # плёнка тоньше: q/dd огромно от крошек, по ней снег не держим бодрствующим
+				fastest = maxf(fastest, aq / dd)
 		var m := q * step_k
 		delta[a] -= m
 		delta[b] += m

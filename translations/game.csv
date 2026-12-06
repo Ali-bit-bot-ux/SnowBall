@@ -56,7 +56,7 @@ MAP_LEGEND,Пунктир показывает переходы между ур�
 MAP_NORTH,С,N,С
 MAP_CREDIT,© OpenStreetMap contributors · ODbL,© OpenStreetMap contributors · ODbL,© OpenStreetMap contributors · ODbL
 OSM_CREDIT,© OpenStreetMap contributors,© OpenStreetMap contributors,© OpenStreetMap contributors
-FPS_FMT,FPS %d  ·  %d/3,FPS %d  ·  %d/3,FPS %d  ·  %d/3
+FPS_FMT,FPS %d  ·  %d/4,FPS %d  ·  %d/4,FPS %d  ·  %d/4
 CAMERA_ON,Жесты вкл,Gestures on,Ым қосулы
 CAMERA_OFF,Жесты выкл,Gestures off,Ым өшірулі
 CAMERA_WAIT,Подключение…,Connecting…,Қосылуда…

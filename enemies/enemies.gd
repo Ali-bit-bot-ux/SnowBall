@@ -161,6 +161,7 @@ func _show_hint(hero_pos: Vector3) -> void:
 		return
 	if _hint == null:
 		_hint = Label3D.new()
+		_hint.font = preload("res://ui/fonts/NotoSans-Regular.ttf")
 		_hint.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		_hint.no_depth_test = true
 		_hint.fixed_size = true
@@ -171,11 +172,11 @@ func _show_hint(hero_pos: Vector3) -> void:
 		add_child(_hint)
 	_hint.position = hero_pos + Vector3(0.0, HINT_HEIGHT, 0.0)
 	if king != null and king.state != Mouse.State.DEFEATED:
-		_hint.text = "Засыпь короля! %d/%d" % [king_count, Mouse.KING_LIVES]
+		_hint.text = tr("HOLD_KING")
 	elif _afraid:
-		_hint.text = "Ой, мышь! Засыпь её!"
+		_hint.text = tr("HOLD_MOUSE")
 	else:
-		_hint.text = "Засыпь всех мышей!"
+		_hint.text = tr("HOLD_ALL")
 
 
 func _drop_hint() -> void:

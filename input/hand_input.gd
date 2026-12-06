@@ -1,8 +1,10 @@
 extends Node
-## Управление руками в веб-сборке через MediaPipe Hands (web/hand_tracker.js) и JavaScriptBridge.
+## Управление руками в веб-сборке через MediaPipe Hands (input/hand_tracking/hand_tracker.js) и JavaScriptBridge.
 ## Посылает те же сигналы Events, что и mouse_input.gd. Если камера выключена, запрещена
 ## или рук не видно, сразу уступает управление мыши и клавиатуре.
 
+# Enable once the model's redistribution terms have been documented.
+const GESTURES_AVAILABLE := false
 const TILT_SMOOTHNESS := 14.0
 const TILT_EPS := 0.005
 
@@ -19,15 +21,10 @@ var _last_ice_seq := 0
 func _ready() -> void:
 	Events.camera_toggled.connect(_on_camera_toggled)
 	_set_status("off")
-	if OS.has_feature("web"):
-		_ensure_tracker_script()
-		var search := String(JavaScriptBridge.eval("location.search || ''"))
-		if search.contains("camera=1"):
-			_on_camera_toggled(true)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not OS.has_feature("web"):
+	if not GESTURES_AVAILABLE or not OS.has_feature("web"):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if (event as InputEventKey).physical_keycode == KEY_C:
@@ -43,7 +40,7 @@ func _process(delta: float) -> void:
 
 	if not _bridge_started:
 		_bridge_started = true
-		JavaScriptBridge.eval("window.SnowBallHands.start()")
+		_start_tracker()
 		return
 
 	var raw := String(JavaScriptBridge.eval("window.SnowBallHands.getStateJson()"))
@@ -73,7 +70,7 @@ func _process(delta: float) -> void:
 
 func _handle_tilt(data: Dictionary, delta: float) -> void:
 	# Если игрок тянет мышью, руки не мешают.
-	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or $"../MouseInput".touch_is_active():
 		_hands_driving_tilt = false
 		return
 
@@ -111,23 +108,32 @@ func _handle_gestures(data: Dictionary) -> void:
 
 
 func _on_camera_toggled(enabled: bool) -> void:
-	if not OS.has_feature("web"):
+	if not GESTURES_AVAILABLE or not OS.has_feature("web"):
 		_want_enabled = false
 		_set_status("off")
 		return
 
 	_want_enabled = enabled
 	if enabled:
+		_status = "off"
 		_ensure_tracker_script()
 		if _is_tracker_ready() and not _bridge_started:
 			_bridge_started = true
-			JavaScriptBridge.eval("window.SnowBallHands.start()")
+			_start_tracker()
 	else:
 		_bridge_started = false
 		if _is_tracker_ready():
 			JavaScriptBridge.eval("window.SnowBallHands.stop()")
 		_release_hand_tilt()
 		_set_status("off")
+
+
+func _start_tracker() -> void:
+	var labels := {
+		"one": tr("CAMERA_ONE"), "two": tr("CAMERA_TWO"),
+		"show": tr("CAMERA_SHOW"), "loading": tr("CAMERA_LOAD"),
+	}
+	JavaScriptBridge.eval("window.SnowBallHands.setLabels(%s); window.SnowBallHands.start()" % JSON.stringify(labels))
 
 
 func _release_hand_tilt() -> void:

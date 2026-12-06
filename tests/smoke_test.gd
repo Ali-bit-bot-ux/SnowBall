@@ -22,7 +22,8 @@ func _ready() -> void:
 	await _check_globe(main.get_node("Globe"))
 	_check_mouse()
 	await _check_playthrough()
-	_check_restart()
+	await _check_restart()
+	await _check_travel_cancel(main)
 	_report()
 
 
@@ -59,24 +60,51 @@ func _check_mouse() -> void:
 ## Победу подделываем: тест проверяет переходы, а проходимость уровней проверяют люди.
 func _check_playthrough() -> void:
 	Events.play_pressed.emit()
+	await Events.level_started
 	for _i in MAX_LEVELS:
 		await get_tree().create_timer(0.5).timeout
 		Events.level_won.emit(1.0, 0)
 		Events.next_pressed.emit()
 		if _finished:
 			break
+		var count := _started_levels.size()
+		Events.next_pressed.emit()
+		Events.restart_pressed.emit()
+		_check(_started_levels.size() == count, "перелёт блокирует повторный переход и рестарт")
+		await Events.level_started
 	_check(_finished, "после последнего уровня наступает финал")
 
 
 func _check_restart() -> void:
 	_started_levels.clear()
 	Events.play_pressed.emit()
+	await Events.level_started
 	Events.restart_pressed.emit()
 	_check(_started_levels == [1, 1], "рестарт заново запускает тот же уровень")
 	Events.next_pressed.emit()
 	_check(_started_levels == [1, 1], "без победы дальше не пускает")
 	Events.menu_pressed.emit()
 	_check(_menu_count == 2, "выход в меню работает")
+
+
+func _check_travel_cancel(main: Node3D) -> void:
+	var travel: DistrictTravel = main.get_node("DistrictTravel")
+	var hero: Node3D = main.get_node("Globe/GameSession/Postman")
+	var globe: Globe = main.get_node("Globe")
+	var camera: Camera3D = main.get_node("Camera3D")
+	var menu_view := camera.transform
+	_started_levels.clear()
+	Events.play_pressed.emit()
+	Events.tilt_changed.emit(Vector2.ONE)
+	Events.shake_requested.emit(1.0)
+	await get_tree().create_timer(0.4).timeout
+	_check(travel.is_flying() and not hero.visible and _started_levels.is_empty(), "ходьба начинается после прилёта")
+	_check(globe.rotation.is_zero_approx() and is_zero_approx(globe.shake_ready_in()), "во время перелёта шар не принимает наклон и встряску")
+	_check(not camera.transform.is_equal_approx(menu_view), "камера движется к району")
+	Events.menu_pressed.emit()
+	await get_tree().create_timer(1.5).timeout
+	_check(not travel.is_flying() and not hero.visible and _started_levels.is_empty() and camera.transform.is_equal_approx(menu_view),
+		"выход в меню отменяет перелёт и восстанавливает общий план")
 
 
 func _check(ok: bool, what: String) -> void:

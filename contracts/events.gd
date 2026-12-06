@@ -21,6 +21,7 @@ signal camera_status(status: String) # "off", "ok", "no_hands", "denied"
 
 # --- Ход игры: посылает A (main) ---
 signal menu_opened
+signal district_travel_started(from: int, destination: int)
 signal level_started(index: int) # с единицы
 signal game_finished(total_time: float, total_gifts: int)
 
@@ -32,3 +33,4 @@ signal ice_changed(charges: int)
 signal gift_collected(total: int)
 signal king_buried(count: int) # сколько раз засыпало Мышиного короля, 1..3
 signal postman_state_changed(state: String) # имя анимации
+signal route_selected(route: StringName)

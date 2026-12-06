@@ -132,6 +132,14 @@
     }
   }
 
+  let labels = { one: "", two: "", show: "", loading: "" };
+  let requestVersion = 0;
+
+  function setLabels(next) {
+    labels = next;
+    updatePipVisibility();
+  }
+
   function updatePipVisibility() {
     if (!pipWrap) return;
     const visible = showPreview && enabled && stream !== null && state.status !== "denied";
@@ -139,10 +147,10 @@
     if (!visible) return;
     if (state.status === "ok") {
       pipWrap.style.borderColor = "rgba(86, 227, 159, 0.85)";
-      pipBadge.textContent = state.hands >= 2 ? "2 руки" : "1 рука";
+      pipBadge.textContent = state.hands >= 2 ? labels.two : labels.one;
     } else {
       pipWrap.style.borderColor = "rgba(255, 196, 86, 0.8)";
-      pipBadge.textContent = landmarker ? "Покажите руки" : "Загрузка...";
+      pipBadge.textContent = landmarker ? labels.show : labels.loading;
     }
   }
 
@@ -414,13 +422,14 @@
     }
 
     starting = true;
+    const version = ++requestVersion;
     enabled = true;
     ensureElements();
     state.status = "no_hands";
     updatePipVisibility();
 
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
+      const nextStream = await navigator.mediaDevices.getUserMedia({
         video: {
           width: { ideal: 320 },
           height: { ideal: 240 },
@@ -430,20 +439,19 @@
         audio: false,
       });
 
-      if (!enabled) {
-        stopStream();
-        starting = false;
+      if (version !== requestVersion) {
+        nextStream.getTracks().forEach(track => track.stop());
         return state.status;
       }
 
+      stream = nextStream;
       videoEl.srcObject = stream;
       await videoEl.play();
       updatePipVisibility();
 
       // Load MediaPipe after webcam is active so the user gets immediate feedback
       await ensureLandmarker();
-      if (!enabled) {
-        starting = false;
+      if (version !== requestVersion) {
         return state.status;
       }
 
@@ -452,12 +460,13 @@
       lastVideoTime = -1;
       rafId = requestAnimationFrame(loop);
     } catch (_err) {
+      if (version !== requestVersion) return state.status;
       enabled = false;
       stopStream();
       state.status = "denied";
       updatePipVisibility();
     } finally {
-      starting = false;
+      if (version === requestVersion) starting = false;
     }
     return state.status;
   }
@@ -479,6 +488,7 @@
   }
 
   function stop() {
+    requestVersion++;
     enabled = false;
     starting = false;
     stopStream();
@@ -504,5 +514,6 @@
     stop,
     getStateJson,
     setPreviewVisible,
+    setLabels,
   };
 })();

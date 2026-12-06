@@ -18,6 +18,11 @@ uniform vec3 floor_color : source_color = vec3(0.34, 0.27, 0.24);
 uniform vec3 ice_color : source_color = vec3(0.50, 0.76, 0.98);
 uniform vec3 ice_snow_color : source_color = vec3(0.60, 0.82, 1.0);
 uniform vec3 base_color : source_color = vec3(0.09, 0.08, 0.13);
+uniform bool courtyard_guides = false;
+uniform bool clean_snow = false;
+uniform vec4 courtyard_pit;
+uniform vec4 courtyard_mound;
+uniform float courtyard_open = 1.0;
 
 const float PERIOD = 0.9;        // секунд на один цикл фазы потока
 const float MAX_SPEED = 3.5;     // м/с, выше не рисуем
@@ -146,6 +151,14 @@ void vertex() {
 		vec2 g = spline_g(fs);
 		float depth = max(hin - g.x, 0.0);
 		v_gid = vec3(g, depth);
+		if (courtyard_guides) {
+			// The visual mound recedes as snow leaves the donor area.
+			vec2 p = (xz - courtyard_mound.xy) / courtyard_mound.zw;
+			float mound = max(1.0 - dot(p, p), 0.0);
+			float amplitude = 0.48 * smoothstep(0.06, 0.30, depth);
+			VERTEX.y += amplitude * mound * mound;
+			v_slope -= 4.0 * amplitude * mound * p / courtyard_mound.zw;
+		}
 		vec4 q = spline_q(fs);
 		float thick = smoothstep(0.03, 0.1, depth);
 		vec2 vel = q.xy / max(depth, 0.08) * thick;
@@ -181,6 +194,7 @@ void fragment() {
 	float spec = 0.15;
 	float sparkle = 0.0;
 	float glow = 0.0;
+	vec3 guide_light = vec3(0.0);
 	if (v_skirt.x > 0.5) {
 		// Срез сбоку: снег над полом, тёмное основание ниже.
 		n_local = vec3(normalize(lp.xz), 0.0).xzy;
@@ -229,6 +243,11 @@ void fragment() {
 		slope += gg * mix(0.05, 0.1, fast) * snow_a;
 		slope += gc * 0.22 * fast * snow_a;
 		slope += gs * 0.1 * fast * snow_a;
+		if (clean_snow) {
+			// Soften lighting from steep render normals at the edge of the snow field.
+			float edge_blend = smoothstep(radius - 0.8, radius - 0.08, length(xz));
+			slope *= mix(0.62, 0.24, edge_blend);
+		}
 		n_local = normalize(vec3(-slope.x, 1.0, -slope.y));
 
 		// Впадины: лапласиан по высоте, лёгкая прохладная тень.
@@ -245,14 +264,34 @@ void fragment() {
 		glow = fast * 0.1 + front * 0.12;
 		// Пол: тёмный в ямах, лёд синий и глянцевый.
 		float pit = clamp(-gnd / 1.0, 0.0, 1.0);
-		vec3 floorc = floor_color * (0.9 + 0.2 * texture(noise_val, xz * 0.19).a);
+		float floor_noise = texture(noise_val, xz * 0.19).a;
+		vec3 floorc = floor_color * (0.9 + 0.2 * floor_noise);
 		floorc *= mix(1.0, 0.18, pit);
+		if (courtyard_guides) {
+			// Exposed ground stays pale. The actual open pit is the only dark patch.
+			vec3 pale_ground = vec3(0.68, 0.76, 0.82) * (0.95 + 0.08 * floor_noise);
+			floorc = mix(pale_ground, floorc, pit);
+		}
+		if (clean_snow) {
+			floorc = mix(vec3(0.78, 0.84, 0.90), vec3(0.45, 0.63, 0.74), smoothstep(0.0, 0.48, -gnd));
+			guide_light = vec3(0.052, 0.062, 0.076) * snow_a;
+		}
 		float ice = smoothstep(0.15, 0.5, v_gid.y + edge_n * 0.35);
 		floorc = mix(floorc, ice_color * (0.92 + 0.12 * texture(noise_val, xz * 0.16 + 0.5).b), ice);
 		// Снег над льдом явно голубой: игрок видит замёрзший участок.
 		float thin = 1.0 - smoothstep(0.0, 0.35, depth);
 		snow = mix(snow, ice_snow_color, ice * (0.6 + 0.3 * thin));
 		albedo = mix(floorc, snow, snow_a);
+		if (courtyard_guides) {
+			vec2 gap = abs(xz - courtyard_pit.xy) - courtyard_pit.zw + vec2(0.11);
+			float border_distance = length(max(gap, 0.0)) + min(max(gap.x, gap.y), 0.0) - 0.11;
+			float pit_mask = 1.0 - smoothstep(-0.12, 0.03, border_distance);
+			float drop = pit_mask * (1.0 - smoothstep(-0.41, -0.04, lp.y)) * courtyard_open;
+			albedo = mix(albedo, vec3(0.075, 0.098, 0.133), drop * 0.96);
+			float rim = (1.0 - smoothstep(0.025, 0.16, abs(border_distance))) * courtyard_open;
+			albedo = mix(albedo, vec3(0.95, 0.58, 0.26), rim * 0.55);
+			guide_light = vec3(0.28, 0.11, 0.025) * rim;
+		}
 		rough = mix(mix(0.9, 0.08, ice), mix(0.9, 0.5, ice), snow_a);
 		spec = mix(mix(0.2, 0.9, ice), mix(0.15, 0.4, ice), snow_a);
 		// Блёстки по снегу. Едут вместе с течением: клетки блёсток берём из тех же двух фаз.
@@ -265,6 +304,6 @@ void fragment() {
 	ALBEDO = albedo;
 	ROUGHNESS = rough;
 	SPECULAR = spec;
-	EMISSION = albedo * (vec3(0.2, 0.18, 0.15) + glow) + vec3(0.9, 0.95, 1.0) * sparkle * 0.5;
+	EMISSION = albedo * glow + vec3(0.9, 0.95, 1.0) * sparkle * 0.5 + guide_light;
 	NORMAL = normalize(mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX) * n_local);
 }

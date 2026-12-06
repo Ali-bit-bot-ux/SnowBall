@@ -12,6 +12,7 @@ const ENEMIES_PATH := "res://enemies/enemies.tscn" # мыши и король, �
 
 var _session: GameSession
 var _enemies: Enemies
+var _loaded_level: Node3D
 var _level_index := 0
 var _level_won := false
 var _last_time := 0.0
@@ -20,17 +21,22 @@ var _total_time := 0.0
 var _total_gifts := 0
 
 @onready var _globe: Globe = $Globe
+@onready var _travel: DistrictTravel = $DistrictTravel
+@onready var _audio: GameAudio = $GameAudio
 
 
 func _ready() -> void:
 	_add_part(ROOM_PATH, self)
 	_add_part(SHELL_PATH, _globe)
+	$RenderQuality.configure($Sun, _globe.snow.get_node("Air"), _globe.get_node_or_null("GlobeShell/Glass"))
 	_add_part(INPUT_PATH, self)
 	_session = _add_part(SESSION_PATH, _globe) as GameSession
 	_enemies = _add_part(ENEMIES_PATH, _globe) as Enemies
 	if _enemies != null:
 		_enemies.hero_hold_changed.connect(_on_hero_hold_changed)
-	_add_part(UI_PATH, self)
+	var ui := _add_part(UI_PATH, self)
+	if ui != null:
+		ui.configure_audio(_audio)
 
 	Events.play_pressed.connect(_on_play_pressed)
 	Events.restart_pressed.connect(_on_restart_pressed)
@@ -52,11 +58,13 @@ func _add_part(path: String, parent: Node) -> Node:
 func _open_menu() -> void:
 	_close_level()
 	_level_index = 0
+	_travel.show_menu()
 	Events.menu_opened.emit()
 
 
 func _close_level() -> void:
 	_level_won = false
+	_loaded_level = null
 	if _enemies != null:
 		_enemies.stop()
 	if _session != null:
@@ -66,15 +74,36 @@ func _close_level() -> void:
 
 
 func _start_level(index: int) -> void:
+	_travel.reset_for_level()
+	_prepare_level(index)
+	_activate_level()
+
+
+func _prepare_level(index: int) -> void:
 	_close_level()
 	_level_index = index
-	var level := _globe.load_level(load(_level_path(index)))
-	Events.level_started.emit(index)
+	_loaded_level = _globe.load_level(load(_level_path(index)))
+	var surface: MeshInstance3D = _globe.snow.get_node("Surface")
+	(surface.material_override as ShaderMaterial).set_shader_parameter("clean_snow", index == 2 or index == 3)
+
+
+func _activate_level() -> void:
+	var level := _loaded_level
+	Events.level_started.emit(_level_index)
+	# A listener can return to the menu or restart while the signal is emitted.
+	if level != _loaded_level:
+		return
+	_audio.start_level(level, _level_index)
 	if _session != null:
 		_session.set_physics_process(true)
 		_session.start(level, _globe.snow)
 		if _enemies != null:
 			_enemies.start(level, _globe.snow, _session.get_node_or_null("Postman") as Node3D)
+
+
+func _fly_to(index: int) -> void:
+	Events.district_travel_started.emit(_level_index, index)
+	_travel.fly(_level_index, index, _close_level, _prepare_level.bind(index), _activate_level)
 
 
 ## Демо для показа (можно удалить): адрес ?demo=mice или ?demo=king, на компьютере -- --demo=mice.
@@ -99,13 +128,18 @@ func _on_level_lost(reason: String) -> void:
 
 
 func _on_play_pressed() -> void:
+	if _travel.is_flying():
+		return
 	_total_time = 0.0
 	_total_gifts = 0
-	_start_level(1)
+	if _level_path(1) != LEVEL_PATH % 1:
+		_start_level(1)
+	else:
+		_fly_to(1)
 
 
 func _on_restart_pressed() -> void:
-	if _level_index > 0:
+	if _level_index > 0 and not _travel.is_flying():
 		_start_level(_level_index)
 
 
@@ -116,13 +150,13 @@ func _on_level_won(time: float, gifts: int) -> void:
 
 
 func _on_next_pressed() -> void:
-	if not _level_won:
+	if not _level_won or _travel.is_flying():
 		return
 	_total_time += _last_time
 	_total_gifts += _last_gifts
 	if ResourceLoader.exists(LEVEL_PATH % (_level_index + 1)):
-		_start_level(_level_index + 1)
+		_fly_to(_level_index + 1)
 		return
-	_close_level()
+	_level_won = false
 	_level_index = 0
 	Events.game_finished.emit(_total_time, _total_gifts)

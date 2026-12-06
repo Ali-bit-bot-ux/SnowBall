@@ -5,7 +5,7 @@ extends Node
 
 const GESTURES_AVAILABLE := true
 const TRACKER_LOAD_TIMEOUT_MS := 15000
-const TILT_SMOOTHNESS := 14.0
+const TILT_SMOOTHNESS := 30.0
 const TILT_EPS := 0.005
 
 var _want_enabled := false

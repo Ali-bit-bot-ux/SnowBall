@@ -8,13 +8,21 @@ self.onmessage = async ({ data }) => {
       const { FilesetResolver, HandLandmarker } = await import("./mediapipe/vision_bundle.mjs");
       const base = new URL("./mediapipe/", self.location.href);
       const files = await FilesetResolver.forVisionTasks(base.href.slice(0, -1));
-      detector = await HandLandmarker.createFromOptions(files, {
-        baseOptions: { modelAssetPath: new URL("hand_landmarker.task", base).href, delegate: "CPU" },
+      const modelAssetPath = new URL("hand_landmarker.task", base).href;
+      const create = delegate => HandLandmarker.createFromOptions(files, {
+        baseOptions: { modelAssetPath, delegate },
         canvas: new OffscreenCanvas(320, 240),
         runningMode: "VIDEO",
         numHands: 2,
       });
-      postMessage({ type: "ready" });
+      let delegate = "GPU";
+      try {
+        detector = await create(delegate);
+      } catch (gpuError) {
+        delegate = "CPU";
+        detector = await create(delegate);
+      }
+      postMessage({ type: "ready", delegate });
     } else {
       const { landmarks } = detector.detectForVideo(frame, timestamp);
       postMessage({ type: "result", landmarks, timestamp });

@@ -2,11 +2,11 @@
   "use strict";
 
   const workerUrl = new URL("hand_worker.js", document.currentScript.src);
-  const DETECT_INTERVAL_MS = 1000 / 15;
+  const DETECT_INTERVAL_MS = 1000 / 30;
   const WORKER_TIMEOUT_MS = 20000;
   const GRACE_NO_HANDS_MS = 400;
   const DEADZONE = 0.09;
-  const SMOOTH_TAU_S = 0.085;
+  const SMOOTH_TAU_S = 0.05;
   const MAX_TILT_ANGLE_RAD = 0.52;
   const NEUTRAL_Y = 0.52;
   const VERTICAL_RANGE = 0.22;
@@ -30,7 +30,12 @@
     iceX: 0.5,
     iceY: 0.5,
     hands: 0,
+    delegate: "",
+    detectMs: 0,
   };
+  const DETECT_MS_WINDOW = 20;
+  const detectSamples = [];
+  let frameSentAt = 0;
 
   let enabled = false;
   let starting = false;
@@ -204,12 +209,16 @@
         fail(version);
       } else if (data.type === "ready") {
         workerReady = true;
+        state.delegate = String(data.delegate || "");
         state.status = "no_hands";
         lastDetectAt = -Infinity;
         lastVideoTime = -1;
         rafId = requestAnimationFrame(loop);
       } else {
         framePending = false;
+        detectSamples.push(performance.now() - frameSentAt);
+        if (detectSamples.length > DETECT_MS_WINDOW) detectSamples.shift();
+        state.detectMs = Math.round(detectSamples.reduce((a, b) => a + b, 0) / detectSamples.length);
         processLandmarks(data.landmarks, data.timestamp);
       }
     };
@@ -391,6 +400,7 @@
         return;
       }
       try {
+        frameSentAt = performance.now();
         worker.postMessage({ type: "frame", frame, timestamp: now }, [frame]);
       } catch (error) {
         frame.close();

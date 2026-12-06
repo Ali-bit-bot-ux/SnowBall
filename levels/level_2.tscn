@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="FontFile" path="res://ui/fonts/NotoSans-Regular.ttf" id="localization_font"]
+[ext_resource type="Script" path="res://art/park_decor.gd" id="decor_script"]
 [sub_resource type="StandardMaterial3D" id="snow_1"]
 albedo_color = Color(0.88235, 0.94902, 0.98039, 1)
 metallic = 0
@@ -835,3 +836,15 @@ text = "SIGN_PARK"
 font_size = 54
 pixel_size = 0.0029
 outline_size = 0
+
+[node name="ParkDecor" type="Node3D" parent="."]
+script = ExtResource("decor_script")
+
+[node name="EasyMouseWest" type="Marker3D" parent="." groups=["mouse_spawn"]]
+position = Vector3(-2.6, 0, 2.4)
+metadata/easy = true
+
+[node name="EasyMouseEast" type="Marker3D" parent="." groups=["mouse_spawn"]]
+position = Vector3(2.6, 0, 2.3)
+metadata/wave = 2
+metadata/easy = true

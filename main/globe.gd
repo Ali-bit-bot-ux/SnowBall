@@ -14,6 +14,9 @@ const JOLT_ROLL := 5.0 # градусов крена
 const JOLT_PITCH := 2.5 # градусов наклона вперёд-назад
 const JOLT_LIMIT := 1.6 # до скольких «полных» встрясок копится размах
 const JOLT_EPS := 0.0005 # меньше этого шар считаем стоящим точно на месте
+const FOOTPRINT_STEP := 0.22 # м пути между следами
+const FOOTPRINT_SIDE := 0.07 # м: сдвиг следа вбок от линии пути
+const FOOTPRINT_JUMP := 1.5 # м: скачок дальше этого (телепорт) следа не оставляет
 const SHAKE_COOLDOWN := 5.0 # с между принятыми встряхами
 const WOBBLE_POWER := 0.12 # лёгкая дрожь, если шар ещё не готов
 const WOBBLE_GAP := 0.5 # дрожь не чаще, чем раз в столько секунд
@@ -30,6 +33,9 @@ var _jolt_count := 0
 var _shake_wait := 0.0 # сколько ещё шар не принимает встряску
 var _wobble_wait := 0.0
 var _controls_enabled := true
+var _hero: Node3D # Щелкунчик (узел Postman), ищем один раз
+var _print_from := Vector3.INF # где оставили прошлый след
+var _print_left := false
 
 @onready var snow: SnowField = $SnowField
 
@@ -46,6 +52,25 @@ func _process(delta: float) -> void:
 	_tilt = _tilt.lerp(_target_tilt, 1.0 - exp(-TILT_SMOOTHNESS * delta))
 	_update_jolt(delta)
 	snow.set_tilt(_tilt) # снегу идёт чистый наклон, тряска только для глаз
+	_update_footprints()
+
+
+## Только вид: след каждые FOOTPRINT_STEP метров пути героя. Левая и правая нога по очереди.
+func _update_footprints() -> void:
+	if _hero == null or not is_instance_valid(_hero):
+		return
+	var pos := _hero.position
+	if _print_from == Vector3.INF or pos.distance_to(_print_from) > FOOTPRINT_JUMP:
+		_print_from = pos
+		return
+	var move := Vector2(pos.x - _print_from.x, pos.z - _print_from.z)
+	if move.length() < FOOTPRINT_STEP:
+		return
+	var dir := move.normalized()
+	var side := Vector2(dir.y, -dir.x) * (FOOTPRINT_SIDE if _print_left else -FOOTPRINT_SIDE)
+	_print_left = not _print_left
+	_print_from = pos
+	snow.add_footprint(Vector3(pos.x + side.x, pos.y, pos.z + side.y), atan2(dir.x, dir.y))
 
 
 func load_level(scene: PackedScene) -> Node3D:
@@ -53,6 +78,8 @@ func load_level(scene: PackedScene) -> Node3D:
 	_level = scene.instantiate()
 	add_child(_level)
 	snow.setup(_level)
+	_print_from = Vector3.INF
+	_hero = find_child("Postman", true, false) as Node3D # один раз на уровень, не каждый кадр
 	return _level
 
 

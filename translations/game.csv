@@ -20,7 +20,7 @@ TIP_FALL,Заполни провал снегом до прихода Щелку
 TIP_BURIED,"Встряхни шар, чтобы освободить Щелкунчика.",Shake the globe to free the Nutcracker.,Жаңғақшаққышды шығару үшін шарды сілкі.
 TIP_CAUGHT,"Наклони шар так, чтобы снег пошёл навстречу мышам.",Tilt the globe to send snow toward the mice.,Қар тышқандарға қарай жылжуы үшін шарды еңкейт.
 MENU_TITLE,Караганда\nв снежном шаре,Karaganda\nin a snow globe,Қарлы шардағы\nҚарағанды
-MENU_COPY,Наклони шар и помоги Щелкунчику донести звезду до ёлки.,Tilt the globe and help the Nutcracker bring the star to the tree.,"Шарды еңкейтіп, Жаңғақшаққышға жұлдызды шыршаға жеткізуге көмектес."
+MENU_COPY,Наклоняй шар и неси звезду до ёлки.,"Tilt the globe, carry the star to the tree.",Шарды еңкейтіп жұлдызды шыршаға жеткіз.
 PLAY,Играть,Play,Ойнау
 MAP,Карта Караганды,Karaganda map,Қарағанды картасы
 NEXT,Дальше,Next,Келесі
@@ -56,7 +56,7 @@ MAP_LEGEND,Пунктир показывает переходы между ур�
 MAP_NORTH,С,N,С
 MAP_CREDIT,© OpenStreetMap contributors · ODbL,© OpenStreetMap contributors · ODbL,© OpenStreetMap contributors · ODbL
 OSM_CREDIT,© OpenStreetMap contributors,© OpenStreetMap contributors,© OpenStreetMap contributors
-FPS_FMT,FPS %d  ·  %d/3,FPS %d  ·  %d/3,FPS %d  ·  %d/3
+FPS_FMT,FPS %d  ·  %d/4,FPS %d  ·  %d/4,FPS %d  ·  %d/4
 CAMERA_ON,Жесты вкл,Gestures on,Ым қосулы
 CAMERA_OFF,Жесты выкл,Gestures off,Ым өшірулі
 CAMERA_WAIT,Подключение…,Connecting…,Қосылуда…

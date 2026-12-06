@@ -1,354 +1,379 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://art/nutcracker_pose.gd" id="Pose"]
+[ext_resource type="Shader" path="res://art/toy.gdshader" id="Toy"]
+[ext_resource type="Shader" path="res://art/blob_shadow.gdshader" id="Blob"]
 
-[sub_resource type="StandardMaterial3D" id="uniform_1"]
-albedo_color = Color(0.7098, 0.12157, 0.21176, 1)
-metallic = 0
-roughness = 0.58
+[sub_resource type="ShaderMaterial" id="mat_red"]
+render_priority = 0
+shader = ExtResource("Toy")
+shader_parameter/color = Color(0.8, 0.11, 0.15, 1)
+shader_parameter/roughness_value = 0.7
+shader_parameter/rim_dark = 0.55
 
-[sub_resource type="StandardMaterial3D" id="lapels_2"]
-albedo_color = Color(0.42745, 0.1098, 0.16863, 1)
-metallic = 0
-roughness = 0.82
+[sub_resource type="ShaderMaterial" id="mat_gold"]
+render_priority = 0
+shader = ExtResource("Toy")
+shader_parameter/color = Color(0.98, 0.76, 0.28, 1)
+shader_parameter/roughness_value = 0.35
+shader_parameter/rim_dark = 0.35
 
-[sub_resource type="StandardMaterial3D" id="navy_3"]
-albedo_color = Color(0.14902, 0.22353, 0.32157, 1)
-metallic = 0
-roughness = 0.82
+[sub_resource type="ShaderMaterial" id="mat_white"]
+render_priority = 0
+shader = ExtResource("Toy")
+shader_parameter/color = Color(0.97, 0.96, 0.92, 1)
+shader_parameter/roughness_value = 0.8
+shader_parameter/rim_dark = 0.45
 
-[sub_resource type="StandardMaterial3D" id="boot_4"]
-albedo_color = Color(0.08627, 0.11373, 0.18824, 1)
-metallic = 0
-roughness = 0.42
+[sub_resource type="ShaderMaterial" id="mat_black"]
+render_priority = 0
+shader = ExtResource("Toy")
+shader_parameter/color = Color(0.07, 0.07, 0.1, 1)
+shader_parameter/roughness_value = 0.6
+shader_parameter/rim_dark = 0.0
 
-[sub_resource type="StandardMaterial3D" id="gold_5"]
-albedo_color = Color(0.91765, 0.75686, 0.42353, 1)
-metallic = 0.15
-roughness = 0.82
-emission_enabled = true
-emission = Color(0.77647, 0.4902, 0.17255, 1)
-emission_energy_multiplier = 0.35
+[sub_resource type="ShaderMaterial" id="mat_skin"]
+render_priority = 0
+shader = ExtResource("Toy")
+shader_parameter/color = Color(0.97, 0.8, 0.64, 1)
+shader_parameter/roughness_value = 0.7
+shader_parameter/rim_dark = 0.45
 
-[sub_resource type="StandardMaterial3D" id="wood_face_6"]
-albedo_color = Color(0.92941, 0.72157, 0.53725, 1)
-metallic = 0
-roughness = 0.82
+[sub_resource type="ShaderMaterial" id="mat_rosy"]
+render_priority = 0
+shader = ExtResource("Toy")
+shader_parameter/color = Color(0.92, 0.5, 0.46, 1)
+shader_parameter/roughness_value = 0.7
+shader_parameter/rim_dark = 0.3
 
-[sub_resource type="StandardMaterial3D" id="ivory_7"]
-albedo_color = Color(1, 0.95294, 0.84706, 1)
-metallic = 0
-roughness = 0.82
+[sub_resource type="ShaderMaterial" id="mat_shadow"]
+render_priority = -1
+shader = ExtResource("Blob")
 
-[sub_resource type="StandardMaterial3D" id="moustache_8"]
-albedo_color = Color(0.23137, 0.1451, 0.16078, 1)
-metallic = 0
-roughness = 0.82
-
-[sub_resource type="BoxMesh" id="box_9"]
-size = Vector3(0.33, 0.31, 0.235)
-material = SubResource("uniform_1")
-
-[sub_resource type="BoxMesh" id="box_10"]
-size = Vector3(0.13, 0.205, 0.012)
-material = SubResource("lapels_2")
-
-[sub_resource type="BoxMesh" id="box_11"]
-size = Vector3(0.343, 0.058, 0.251)
-material = SubResource("boot_4")
-
-[sub_resource type="BoxMesh" id="box_12"]
-size = Vector3(0.082, 0.058, 0.017)
-material = SubResource("gold_5")
-
-[sub_resource type="BoxMesh" id="box_13"]
-size = Vector3(0.193, 0.023, 0.015)
-material = SubResource("gold_5")
-
-[sub_resource type="CylinderMesh" id="cylinder_14"]
-material = SubResource("wood_face_6")
-top_radius = 0.076
-bottom_radius = 0.085
-height = 0.105
-radial_segments = 12
+[sub_resource type="CylinderMesh" id="mesh_coat"]
+top_radius = 0.14
+bottom_radius = 0.165
+height = 0.32
+radial_segments = 20
 rings = 1
 
-[sub_resource type="BoxMesh" id="box_15"]
-size = Vector3(0.264, 0.23, 0.226)
-material = SubResource("wood_face_6")
+[sub_resource type="CylinderMesh" id="mesh_belt"]
+top_radius = 0.168
+bottom_radius = 0.168
+height = 0.045
+radial_segments = 20
+rings = 1
 
-[sub_resource type="BoxMesh" id="box_16"]
-size = Vector3(0.167, 0.075, 0.08)
-material = SubResource("ivory_7")
+[sub_resource type="CylinderMesh" id="mesh_collar"]
+top_radius = 0.1
+bottom_radius = 0.142
+height = 0.04
+radial_segments = 20
+rings = 1
 
-[sub_resource type="BoxMesh" id="box_17"]
-size = Vector3(0.057, 0.064, 0.07)
-material = SubResource("wood_face_6")
+[sub_resource type="BoxMesh" id="mesh_buckle"]
+size = Vector3(0.07, 0.05, 0.02)
 
-[sub_resource type="BoxMesh" id="box_18"]
-size = Vector3(0.041, 0.037, 0.014)
-material = SubResource("ivory_7")
+[sub_resource type="SphereMesh" id="mesh_button"]
+radius = 0.021
+height = 0.042
+radial_segments = 8
+rings = 4
 
-[sub_resource type="BoxMesh" id="box_19"]
-size = Vector3(0.023, 0.027, 0.01)
-material = SubResource("navy_3")
-
-[sub_resource type="BoxMesh" id="box_20"]
-size = Vector3(0.095, 0.031, 0.022)
-material = SubResource("moustache_8")
-
-[sub_resource type="BoxMesh" id="box_21"]
-size = Vector3(0.052, 0.155, 0.19)
-material = SubResource("ivory_7")
-
-[sub_resource type="BoxMesh" id="box_22"]
-size = Vector3(0.115, 0.23, 0.14)
-material = SubResource("navy_3")
-
-[sub_resource type="BoxMesh" id="box_23"]
-size = Vector3(0.137, 0.15, 0.197)
-material = SubResource("boot_4")
-
-[sub_resource type="BoxMesh" id="box_24"]
-size = Vector3(0.14, 0.025, 0.161)
-material = SubResource("gold_5")
-
-[sub_resource type="BoxMesh" id="box_25"]
-size = Vector3(0.107, 0.226, 0.123)
-material = SubResource("uniform_1")
-
-[sub_resource type="BoxMesh" id="box_26"]
-size = Vector3(0.139, 0.055, 0.155)
-material = SubResource("gold_5")
-
-[sub_resource type="SphereMesh" id="sphere_27"]
-material = SubResource("wood_face_6")
-radius = 0.063
-height = 0.126
+[sub_resource type="CapsuleMesh" id="mesh_trousers"]
+radius = 0.062
+height = 0.26
 radial_segments = 12
+rings = 4
+
+[sub_resource type="CapsuleMesh" id="mesh_boot"]
+radius = 0.07
+height = 0.2
+radial_segments = 12
+rings = 4
+
+[sub_resource type="SphereMesh" id="mesh_toe"]
+radius = 0.062
+height = 0.11
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CylinderMesh" id="mesh_epaulette"]
+top_radius = 0.07
+bottom_radius = 0.078
+height = 0.035
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CapsuleMesh" id="mesh_sleeve"]
+radius = 0.05
+height = 0.24
+radial_segments = 12
+rings = 4
+
+[sub_resource type="SphereMesh" id="mesh_mitten"]
+radius = 0.055
+height = 0.11
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="mesh_head"]
+radius = 0.15
+height = 0.31
+radial_segments = 20
+rings = 10
+
+[sub_resource type="SphereMesh" id="mesh_beard"]
+radius = 0.1
+height = 0.15
+radial_segments = 14
 rings = 7
 
-[sub_resource type="CylinderMesh" id="cylinder_28"]
-material = SubResource("navy_3")
-top_radius = 0.165
-bottom_radius = 0.143
-height = 0.235
-radial_segments = 12
-rings = 1
+[sub_resource type="CapsuleMesh" id="mesh_moustache"]
+radius = 0.027
+height = 0.18
+radial_segments = 8
+rings = 3
 
-[sub_resource type="CylinderMesh" id="cylinder_29"]
-material = SubResource("gold_5")
-top_radius = 0.151
-bottom_radius = 0.148
+[sub_resource type="SphereMesh" id="mesh_nose"]
+radius = 0.03
+height = 0.06
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="mesh_eye"]
+radius = 0.021
 height = 0.042
-radial_segments = 12
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="mesh_hat"]
+top_radius = 0.135
+bottom_radius = 0.15
+height = 0.24
+radial_segments = 20
 rings = 1
 
-[sub_resource type="CylinderMesh" id="cylinder_30"]
-material = SubResource("boot_4")
-top_radius = 0.17
-bottom_radius = 0.165
-height = 0.027
-radial_segments = 12
+[sub_resource type="CylinderMesh" id="mesh_hatband"]
+top_radius = 0.153
+bottom_radius = 0.153
+height = 0.045
+radial_segments = 20
 rings = 1
 
-[sub_resource type="BoxMesh" id="box_31"]
-size = Vector3(0.092, 0.085, 0.027)
-material = SubResource("gold_5")
+[sub_resource type="SphereMesh" id="mesh_plume"]
+radius = 0.038
+height = 0.076
+radial_segments = 10
+rings = 5
 
-[sub_resource type="CylinderMesh" id="cylinder_32"]
-material = SubResource("gold_5")
-top_radius = 0.029
-bottom_radius = 0.029
+[sub_resource type="CylinderMesh" id="mesh_keystem"]
+top_radius = 0.026
+bottom_radius = 0.026
 height = 0.13
-radial_segments = 12
+radial_segments = 8
 rings = 1
 
-[sub_resource type="TorusMesh" id="keyring_33"]
-material = SubResource("gold_5")
-inner_radius = 0.058
-outer_radius = 0.094
-rings = 14
+[sub_resource type="TorusMesh" id="mesh_keyring"]
+inner_radius = 0.05
+outer_radius = 0.085
+rings = 16
 ring_segments = 8
 
+[sub_resource type="PlaneMesh" id="mesh_shadow"]
+size = Vector2(0.56, 0.48)
+
 [node name="Nutcracker" type="Node3D"]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
 script = ExtResource("Pose")
+
+[node name="Shadow" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.012, 0)
+mesh = SubResource("mesh_shadow")
+surface_material_override/0 = SubResource("mat_shadow")
+cast_shadow = 0
 
 [node name="Body" type="Node3D" parent="."]
 
 [node name="Coat" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 0.55, 0)
-mesh = SubResource("box_9")
-
-[node name="Shirt" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 0.6, -0.124)
-mesh = SubResource("box_10")
+position = Vector3(0, 0.56, 0)
+mesh = SubResource("mesh_coat")
+surface_material_override/0 = SubResource("mat_red")
 
 [node name="Belt" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 0.43, -0.01)
-mesh = SubResource("box_11")
+position = Vector3(0, 0.44, 0)
+mesh = SubResource("mesh_belt")
+surface_material_override/0 = SubResource("mat_black")
 
 [node name="Buckle" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 0.43, -0.145)
-mesh = SubResource("box_12")
+position = Vector3(0, 0.44, -0.17)
+mesh = SubResource("mesh_buckle")
+surface_material_override/0 = SubResource("mat_gold")
 
-[node name="Braid0" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 0.5, -0.139)
-mesh = SubResource("box_13")
+[node name="Button0" type="MeshInstance3D" parent="Body"]
+position = Vector3(0, 0.52, -0.157)
+mesh = SubResource("mesh_button")
+surface_material_override/0 = SubResource("mat_gold")
 
-[node name="Braid1" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 0.57, -0.139)
-mesh = SubResource("box_13")
+[node name="Button1" type="MeshInstance3D" parent="Body"]
+position = Vector3(0, 0.59, -0.152)
+mesh = SubResource("mesh_button")
+surface_material_override/0 = SubResource("mat_gold")
 
-[node name="Braid2" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 0.64, -0.139)
-mesh = SubResource("box_13")
+[node name="Button2" type="MeshInstance3D" parent="Body"]
+position = Vector3(0, 0.66, -0.147)
+mesh = SubResource("mesh_button")
+surface_material_override/0 = SubResource("mat_gold")
 
-[node name="Neck" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 0.72, 0)
-mesh = SubResource("cylinder_14")
-
-[node name="Head" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 0.831, 0)
-mesh = SubResource("box_15")
-
-[node name="Jaw" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 0.761, -0.108)
-mesh = SubResource("box_16")
-
-[node name="Nose" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 0.838, -0.144)
-mesh = SubResource("box_17")
-
-[node name="EyeLeft" type="MeshInstance3D" parent="Body"]
-position = Vector3(-0.06, 0.868, -0.119)
-mesh = SubResource("box_18")
-
-[node name="PupilLeft" type="MeshInstance3D" parent="Body"]
-position = Vector3(-0.057, 0.866, -0.129)
-mesh = SubResource("box_19")
-
-[node name="MoustacheLeft" type="MeshInstance3D" parent="Body"]
-position = Vector3(-0.053, 0.802, -0.151)
-mesh = SubResource("box_20")
-rotation = Vector3(0, 0, -0.23)
-
-[node name="HairLeft" type="MeshInstance3D" parent="Body"]
-position = Vector3(-0.132, 0.809, 0.045)
-mesh = SubResource("box_21")
+[node name="Collar" type="MeshInstance3D" parent="Body"]
+position = Vector3(0, 0.735, 0)
+mesh = SubResource("mesh_collar")
+surface_material_override/0 = SubResource("mat_gold")
 
 [node name="LeftLeg" type="Node3D" parent="Body"]
-position = Vector3(-0.087, 0.382, 0)
+position = Vector3(-0.075, 0.41, 0)
 
 [node name="Trousers" type="MeshInstance3D" parent="Body/LeftLeg"]
-position = Vector3(0, -0.117, 0)
-mesh = SubResource("box_22")
+position = Vector3(0, -0.12, 0)
+mesh = SubResource("mesh_trousers")
+surface_material_override/0 = SubResource("mat_white")
 
 [node name="Boot" type="MeshInstance3D" parent="Body/LeftLeg"]
-position = Vector3(0, -0.286, -0.026)
-mesh = SubResource("box_23")
+position = Vector3(0, -0.31, 0)
+mesh = SubResource("mesh_boot")
+surface_material_override/0 = SubResource("mat_black")
 
-[node name="BootBand" type="MeshInstance3D" parent="Body/LeftLeg"]
-position = Vector3(0, -0.22, -0.005)
-mesh = SubResource("box_24")
-
-[node name="LeftArm" type="Node3D" parent="Body"]
-position = Vector3(-0.212, 0.66, 0)
-rotation = Vector3(-0.16, 0, 0.1)
-
-[node name="Sleeve" type="MeshInstance3D" parent="Body/LeftArm"]
-position = Vector3(0, -0.113, 0)
-mesh = SubResource("box_25")
-
-[node name="Shoulder" type="MeshInstance3D" parent="Body/LeftArm"]
-position = Vector3(0, 0.007, 0)
-mesh = SubResource("box_26")
-
-[node name="Mitten" type="MeshInstance3D" parent="Body/LeftArm"]
-position = Vector3(0, -0.237, 0)
-mesh = SubResource("sphere_27")
-
-[node name="EyeRight" type="MeshInstance3D" parent="Body"]
-position = Vector3(0.06, 0.868, -0.119)
-mesh = SubResource("box_18")
-
-[node name="PupilRight" type="MeshInstance3D" parent="Body"]
-position = Vector3(0.057, 0.866, -0.129)
-mesh = SubResource("box_19")
-
-[node name="MoustacheRight" type="MeshInstance3D" parent="Body"]
-position = Vector3(0.053, 0.802, -0.151)
-mesh = SubResource("box_20")
-rotation = Vector3(0, 0, 0.23)
-
-[node name="HairRight" type="MeshInstance3D" parent="Body"]
-position = Vector3(0.132, 0.809, 0.045)
-mesh = SubResource("box_21")
+[node name="Toe" type="MeshInstance3D" parent="Body/LeftLeg"]
+position = Vector3(0, -0.355, -0.05)
+mesh = SubResource("mesh_toe")
+surface_material_override/0 = SubResource("mat_black")
 
 [node name="RightLeg" type="Node3D" parent="Body"]
-position = Vector3(0.087, 0.382, 0)
+position = Vector3(0.075, 0.41, 0)
 
 [node name="Trousers" type="MeshInstance3D" parent="Body/RightLeg"]
-position = Vector3(0, -0.117, 0)
-mesh = SubResource("box_22")
+position = Vector3(0, -0.12, 0)
+mesh = SubResource("mesh_trousers")
+surface_material_override/0 = SubResource("mat_white")
 
 [node name="Boot" type="MeshInstance3D" parent="Body/RightLeg"]
-position = Vector3(0, -0.286, -0.026)
-mesh = SubResource("box_23")
+position = Vector3(0, -0.31, 0)
+mesh = SubResource("mesh_boot")
+surface_material_override/0 = SubResource("mat_black")
 
-[node name="BootBand" type="MeshInstance3D" parent="Body/RightLeg"]
-position = Vector3(0, -0.22, -0.005)
-mesh = SubResource("box_24")
+[node name="Toe" type="MeshInstance3D" parent="Body/RightLeg"]
+position = Vector3(0, -0.355, -0.05)
+mesh = SubResource("mesh_toe")
+surface_material_override/0 = SubResource("mat_black")
+
+[node name="LeftArm" type="Node3D" parent="Body"]
+position = Vector3(-0.178, 0.68, 0)
+rotation = Vector3(-0.16, 0, 0.12)
+
+[node name="Epaulette" type="MeshInstance3D" parent="Body/LeftArm"]
+position = Vector3(0, 0.03, 0)
+mesh = SubResource("mesh_epaulette")
+surface_material_override/0 = SubResource("mat_gold")
+
+[node name="Sleeve" type="MeshInstance3D" parent="Body/LeftArm"]
+position = Vector3(0, -0.11, 0)
+mesh = SubResource("mesh_sleeve")
+surface_material_override/0 = SubResource("mat_red")
+
+[node name="Mitten" type="MeshInstance3D" parent="Body/LeftArm"]
+position = Vector3(0, -0.24, 0)
+mesh = SubResource("mesh_mitten")
+surface_material_override/0 = SubResource("mat_white")
 
 [node name="RightArm" type="Node3D" parent="Body"]
-position = Vector3(0.212, 0.66, 0)
-rotation = Vector3(1.12, 0, -0.1)
+position = Vector3(0.178, 0.68, 0)
+rotation = Vector3(1.12, 0, -0.12)
+
+[node name="Epaulette" type="MeshInstance3D" parent="Body/RightArm"]
+position = Vector3(0, 0.03, 0)
+mesh = SubResource("mesh_epaulette")
+surface_material_override/0 = SubResource("mat_gold")
 
 [node name="Sleeve" type="MeshInstance3D" parent="Body/RightArm"]
-position = Vector3(0, -0.113, 0)
-mesh = SubResource("box_25")
-
-[node name="Shoulder" type="MeshInstance3D" parent="Body/RightArm"]
-position = Vector3(0, 0.007, 0)
-mesh = SubResource("box_26")
+position = Vector3(0, -0.11, 0)
+mesh = SubResource("mesh_sleeve")
+surface_material_override/0 = SubResource("mat_red")
 
 [node name="Mitten" type="MeshInstance3D" parent="Body/RightArm"]
-position = Vector3(0, -0.237, 0)
-mesh = SubResource("sphere_27")
+position = Vector3(0, -0.24, 0)
+mesh = SubResource("mesh_mitten")
+surface_material_override/0 = SubResource("mat_white")
 
-[node name="Hat" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 1.051, 0.006)
-mesh = SubResource("cylinder_28")
+[node name="Head" type="Node3D" parent="Body"]
+position = Vector3(0, 0.74, 0)
 
-[node name="HatBand" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 0.957, 0.006)
-mesh = SubResource("cylinder_29")
+[node name="Face" type="MeshInstance3D" parent="Body/Head"]
+position = Vector3(0, 0.14, 0)
+mesh = SubResource("mesh_head")
+surface_material_override/0 = SubResource("mat_skin")
 
-[node name="HatRim" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 1.153, 0.006)
-mesh = SubResource("cylinder_30")
+[node name="Beard" type="MeshInstance3D" parent="Body/Head"]
+transform = Transform3D(1.35, 0, 0, 0, 1.0, 0, 0, 0, 0.75, 0, 0.06, -0.085)
+mesh = SubResource("mesh_beard")
+surface_material_override/0 = SubResource("mat_white")
 
-[node name="HatBadge" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 1.05, -0.148)
-mesh = SubResource("box_31")
+[node name="Moustache" type="MeshInstance3D" parent="Body/Head"]
+position = Vector3(0, 0.115, -0.135)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("mesh_moustache")
+surface_material_override/0 = SubResource("mat_white")
+
+[node name="Nose" type="MeshInstance3D" parent="Body/Head"]
+position = Vector3(0, 0.155, -0.15)
+mesh = SubResource("mesh_nose")
+surface_material_override/0 = SubResource("mat_rosy")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="Body/Head"]
+position = Vector3(-0.055, 0.195, -0.13)
+mesh = SubResource("mesh_eye")
+surface_material_override/0 = SubResource("mat_black")
+
+[node name="EyeRight" type="MeshInstance3D" parent="Body/Head"]
+position = Vector3(0.055, 0.195, -0.13)
+mesh = SubResource("mesh_eye")
+surface_material_override/0 = SubResource("mat_black")
+
+[node name="Hat" type="MeshInstance3D" parent="Body/Head"]
+position = Vector3(0, 0.37, 0)
+mesh = SubResource("mesh_hat")
+surface_material_override/0 = SubResource("mat_black")
+
+[node name="HatBand" type="MeshInstance3D" parent="Body/Head"]
+position = Vector3(0, 0.275, 0)
+mesh = SubResource("mesh_hatband")
+surface_material_override/0 = SubResource("mat_gold")
+
+[node name="Plume" type="MeshInstance3D" parent="Body/Head"]
+position = Vector3(0, 0.36, -0.14)
+mesh = SubResource("mesh_plume")
+surface_material_override/0 = SubResource("mat_gold")
 
 [node name="KeyStem" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 0.57, 0.177)
-mesh = SubResource("cylinder_32")
+position = Vector3(0, 0.56, 0.2)
 rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("mesh_keystem")
+surface_material_override/0 = SubResource("mat_gold")
 
 [node name="KeyRing0" type="MeshInstance3D" parent="Body"]
-position = Vector3(-0.067, 0.57, 0.25)
+position = Vector3(-0.06, 0.56, 0.27)
 rotation = Vector3(1.5708, 0, 0)
-mesh = SubResource("keyring_33")
+mesh = SubResource("mesh_keyring")
+surface_material_override/0 = SubResource("mat_gold")
 
 [node name="KeyRing1" type="MeshInstance3D" parent="Body"]
-position = Vector3(0.067, 0.57, 0.25)
+position = Vector3(0.06, 0.56, 0.27)
 rotation = Vector3(1.5708, 0, 0)
-mesh = SubResource("keyring_33")
+mesh = SubResource("mesh_keyring")
+surface_material_override/0 = SubResource("mat_gold")
 
-[node name="CarriedStar" type="CSGPolygon3D" parent="Body"]
-position = Vector3(0.18, 0.7, -0.315)
+[node name="CarriedStar" type="CSGPolygon3D" parent="Body/RightArm"]
+position = Vector3(0, -0.3, -0.03)
+rotation = Vector3(-1.12, 0, 0)
 polygon = PackedVector2Array(0, 0.142, -0.03756, 0.0517, -0.13505, 0.04388, -0.06077, -0.01975, -0.08347, -0.11488, -0, -0.0639, 0.08347, -0.11488, 0.06077, -0.01975, 0.13505, 0.04388, 0.03756, 0.0517)
 depth = 0.065
-material = SubResource("gold_5")
+material = SubResource("mat_gold")

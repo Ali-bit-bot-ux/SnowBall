@@ -34,6 +34,7 @@ var _playing := false
 @onready var _panel: Control = $Panel
 @onready var _box: VBoxContainer = $Panel/Box
 @onready var _title: Label = $Panel/Box/Title
+@onready var _menu_glow: TextureRect = $Panel/MenuGlow
 @onready var _menu_copy: Label = $Panel/Box/MenuCopy
 @onready var _play: Button = $Panel/Box/Play
 @onready var _next: Button = $Panel/Box/Next
@@ -103,7 +104,9 @@ func _ready() -> void:
 	globe.shake_accepted.connect(_hint_card.hide)
 	get_viewport().size_changed.connect(_layout)
 	_box.resized.connect(_layout_result_card)
+	_box.resized.connect(_reposition_menu)
 	_menu.item_rect_changed.connect(_layout_result_card)
+	_map_button.item_rect_changed.connect(_reposition_menu)
 	_layout()
 
 
@@ -130,6 +133,7 @@ func _show_panel(text: String, buttons: Array[Button], front_menu := false, time
 	_title.text = text
 	_menu_copy.visible = front_menu
 	_result_card.visible = not front_menu
+	_menu_glow.visible = front_menu
 	_result_time.visible = not front_menu
 	_result_tip.visible = not front_menu
 	_result_time.text = tr("TIME_FMT") % time
@@ -203,14 +207,29 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## Во сколько раз окно меньше виртуальной сцены 1280x720. На телефоне это около 0.3-0.5.
+func _scale() -> float:
+	var frame := get_viewport().get_visible_rect().size
+	var window := Vector2(get_window().size)
+	if frame.x <= 0.0 or window.x <= 0.0:
+		return 1.0
+	return clampf(window.x / frame.x, 0.2, 4.0)
+
+
+## Размер в виртуальных единицах, который на экране займёт css пикселей.
+func _px(css: float) -> float:
+	return css / _scale()
+
+
 func _layout() -> void:
 	var frame := get_viewport().get_visible_rect().size
 	var wide := frame.aspect() >= 1.46
 	var portrait := frame.aspect() < 1.0
 	var width: float
+	var button_h := maxf(64.0 if _touch else 51.0, _px(46.0))
+	var button_font := int(maxf(23.0, _px(16.0)))
 	if _front_menu:
-		width = minf(465.0, frame.x * 0.39) if wide else frame.x * 0.84
-		_box.position = Vector2(63, frame.y * 0.25) if wide else Vector2((frame.x - width) * 0.5, frame.y * (0.63 if _touch else 0.70))
+		width = minf(560.0, frame.x * 0.42) if wide else frame.x * 0.84
 		_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if wide else HORIZONTAL_ALIGNMENT_CENTER
 		_menu_copy.horizontal_alignment = _title.horizontal_alignment
 	else:
@@ -218,12 +237,16 @@ func _layout() -> void:
 		_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.custom_minimum_size.x = width
 	_box.size = Vector2(width, 0.0)
-	_title.add_theme_font_size_override("font_size", 51 if wide and _front_menu else (56 if portrait else 44))
-	_menu_copy.add_theme_font_size_override("font_size", 36 if portrait else 20)
+	var title_size := 56.0 if wide else maxf(54.0, _px(34.0))
+	_title.add_theme_font_size_override("font_size", int(title_size) if _front_menu else int(maxf(44.0, _px(24.0))))
+	_menu_copy.add_theme_font_size_override("font_size", int(maxf(21.0, _px(15.0))))
+	for label: Label in [_result_time, _result_score, _result_tip]:
+		label.add_theme_font_size_override("font_size", int(maxf(20.0, _px(14.0))))
 	for button: Button in [_play, _next, _restart, _menu, _map_button]:
-		button.add_theme_font_size_override("font_size", 39 if portrait else 23)
+		button.add_theme_font_size_override("font_size", button_font)
 		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN if wide and _front_menu else Control.SIZE_FILL
-		button.custom_minimum_size = Vector2(244.0 if wide and _front_menu else 0.0, 88 if portrait else (64 if _touch else 51))
+		button.custom_minimum_size = Vector2(maxf(280.0, _px(150.0)) if wide and _front_menu else 0.0, button_h)
+	_reposition_menu()
 
 	var margin := 42.0 if wide else 34.0
 	_district_title.offset_left = margin
@@ -237,9 +260,76 @@ func _layout() -> void:
 	_hint.add_theme_font_size_override("font_size", 29 if portrait else 18)
 	_shake_button.visible = _playing and _touch
 	_controls.visible = _district_title.visible and not portrait and not _touch
-	for button in [_sound_button, _map_back]:
-		button.offset_top = -77.0 if _touch else -56.0
+	_layout_corner_controls(button_h)
 	_layout_result_card()
+	_reposition_menu.call_deferred() # подписи ещё не пересчитали высоту
+
+
+## Положение меню зависит от настоящей высоты блока, поэтому вызывается и после его пересчёта.
+func _reposition_menu() -> void:
+	if not _front_menu:
+		return
+	var frame := get_viewport().get_visible_rect().size
+	var wide := frame.aspect() >= 1.46
+	var box_h := _map_button.position.y + _map_button.size.y # реальная высота блока: сам VBox после пересчёта подписей бывает выше
+	if wide:
+		_box.position = Vector2(maxf(63.0, frame.x * 0.04), maxf(frame.y * 0.08, (frame.y - box_h) * 0.5))
+	else:
+		_box.position = Vector2((frame.x - _box.size.x) * 0.5, maxf(frame.y * 0.5, frame.y - box_h - _px(100.0)))
+	_layout_glow(wide, _box.size.x)
+
+
+## Язык, звук, жесты и «Назад»: не меньше 44 css пикселей на любом экране.
+func _layout_corner_controls(button_h: float) -> void:
+	var m := maxf(18.0, _px(10.0))
+	var h := maxf(52.0, _px(46.0))
+	var lang_w := maxf(148.0, _px(100.0))
+	_language.offset_left = -(m + lang_w)
+	_language.offset_right = -m
+	_language.offset_top = m
+	_language.offset_bottom = m + h
+	_language.add_theme_font_size_override("font_size", int(maxf(20.0, _px(14.0))))
+	var gest_w := maxf(214.0, _px(150.0))
+	_gestures.offset_right = -(m + lang_w + 10.0)
+	_gestures.offset_left = _gestures.offset_right - gest_w
+	_gestures.offset_top = m
+	_gestures.offset_bottom = m + h
+	_gestures.add_theme_font_size_override("font_size", int(maxf(17.0, _px(12.0))))
+	var help := $GestureHelp as Label
+	help.offset_left = -maxf(400.0, _px(280.0))
+	help.offset_right = -m
+	help.offset_top = m + h + 4.0
+	help.offset_bottom = help.offset_top + maxf(48.0, _px(34.0))
+	help.add_theme_font_size_override("font_size", int(maxf(16.0, _px(11.0))))
+	var low_h := maxf(60.0 if _touch else 39.0, _px(44.0))
+	var sound_w := maxf(130.0, _px(92.0))
+	_sound_button.offset_left = -(m + sound_w)
+	_sound_button.offset_right = -m
+	_sound_button.offset_bottom = -m
+	_sound_button.offset_top = -(m + low_h)
+	_sound_button.add_theme_font_size_override("font_size", int(maxf(18.0, _px(13.0))))
+	var back_w := maxf(136.0, _px(96.0))
+	_map_back.offset_right = -(m + sound_w + 14.0)
+	_map_back.offset_left = _map_back.offset_right - back_w
+	_map_back.offset_bottom = -m
+	_map_back.offset_top = -(m + low_h)
+	_map_back.add_theme_font_size_override("font_size", int(maxf(24.0, _px(14.0))))
+	$MapOverlay/Route.offset_bottom = -(m + low_h + 8.0)
+	var credit_font := int(maxf(12.0, _px(9.0)))
+	var credit := $MapAttribution as Label
+	credit.add_theme_font_size_override("font_size", credit_font)
+	credit.offset_left = maxf(42.0, _px(10.0))
+	credit.offset_bottom = -m
+	credit.offset_top = -(m + credit_font * 1.8)
+
+
+## Тёплое пятно за заголовком: одна текстура, без света.
+func _layout_glow(wide: bool, width: float) -> void:
+	var title_h := (_title.text.count("\n") + 1) * _title.get_theme_font_size("font_size") * 1.3
+	var center_x := _box.position.x + (width * 0.36 if wide else width * 0.5)
+	var glow_size := Vector2(width * (1.7 if wide else 1.25), title_h * 2.6 + 80.0)
+	_menu_glow.size = glow_size
+	_menu_glow.position = Vector2(center_x, _box.position.y + title_h * 0.5) - glow_size * 0.5
 
 
 func _layout_result_card() -> void:

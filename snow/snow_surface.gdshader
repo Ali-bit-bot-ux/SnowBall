@@ -11,9 +11,9 @@ uniform sampler2D noise_val : filter_linear_mipmap, repeat_enable;  // R: выс
 uniform int grid_size = 64;
 uniform float radius = 5.0;
 
-// Сцена освещена холодным окружением, поэтому альбедо снега чуть тёплое: на экране выходит белым.
-uniform vec3 snow_color : source_color = vec3(1.0, 0.96, 0.9);
-uniform vec3 shadow_color : source_color = vec3(0.84, 0.86, 0.94);
+// Свет в сцене тёплый (ключевой из окна), поэтому альбедо снега чуть холодное и не 1.0: на экране выходит белым и не пересвечивается.
+uniform vec3 snow_color : source_color = vec3(0.86, 0.89, 0.95);
+uniform vec3 shadow_color : source_color = vec3(0.70, 0.79, 0.95);
 uniform vec3 floor_color : source_color = vec3(0.34, 0.27, 0.24);
 uniform vec3 ice_color : source_color = vec3(0.50, 0.76, 0.98);
 uniform vec3 ice_snow_color : source_color = vec3(0.60, 0.82, 1.0);
@@ -23,6 +23,10 @@ uniform bool clean_snow = false;
 uniform vec4 courtyard_pit;
 uniform vec4 courtyard_mound;
 uniform float courtyard_open = 1.0;
+// Следы Щелкунчика: xy позиция (локально), z время рождения (в шкале print_time), w угол.
+uniform vec4 prints[24];
+uniform int print_count = 0;
+uniform float print_time = 0.0;
 
 const float PERIOD = 0.9;        // секунд на один цикл фазы потока
 const float MAX_SPEED = 3.5;     // м/с, выше не рисуем
@@ -239,8 +243,8 @@ void fragment() {
 		float stretch = 1.0 + 1.8 * fast;
 		vec2 gc = (streak(uv0, dir, stretch * 2.0, STREAK_COARSE, true) * w0 + streak(uv1, dir, stretch * 2.0, STREAK_COARSE, true) * w1) * boost;
 		vec2 gs = (streak(uv0, dir, stretch, STREAK_FINE, false) * w0 + streak(uv1, dir, stretch, STREAK_FINE, false) * w1) * boost;
-		slope += gl * mix(0.17, 0.12, fast) * snow_a;
-		slope += gg * mix(0.05, 0.1, fast) * snow_a;
+		slope += gl * mix(0.05, 0.12, fast) * snow_a;
+		slope += gg * mix(0.025, 0.1, fast) * snow_a;
 		slope += gc * 0.22 * fast * snow_a;
 		slope += gs * 0.1 * fast * snow_a;
 		if (clean_snow) {
@@ -248,16 +252,44 @@ void fragment() {
 			float edge_blend = smoothstep(radius - 0.8, radius - 0.08, length(xz));
 			slope *= mix(0.62, 0.24, edge_blend);
 		}
+		// Следы: неглубокие вмятины, пропадают на бегущем и тонком снегу.
+		float print_dark = 0.0;
+		if (print_count > 0) {
+			float live = (1.0 - fast) * (1.0 - v_flow.z) * smoothstep(0.05, 0.12, depth) * snow_a;
+			for (int i = 0; i < 24; i++) {
+				if (i >= print_count) {
+					break;
+				}
+				vec4 pr = prints[i];
+				vec2 dd = xz - pr.xy;
+				if (dot(dd, dd) > 0.16) {
+					continue;
+				}
+				float fade = 1.0 - clamp((print_time - pr.z) / 10.0, 0.0, 1.0);
+				float cy = cos(pr.w);
+				float sy = sin(pr.w);
+				vec2 al = vec2(dot(dd, vec2(sy, cy)), dot(dd, vec2(cy, -sy))) / vec2(0.13, 0.09);
+				float e = dot(al, al);
+				float b = max(1.0 - e, 0.0);
+				float amt = b * fade * live;
+				vec2 g_al = al / vec2(0.13, 0.09);
+				vec2 gw = vec2(g_al.x * sy + g_al.y * cy, g_al.x * cy - g_al.y * sy);
+				slope += gw * (0.12 * b * fade * live);
+				print_dark = max(print_dark, smoothstep(0.0, 0.5, amt));
+			}
+		}
 		n_local = normalize(vec3(-slope.x, 1.0, -slope.y));
 
 		// Впадины: лапласиан по высоте, лёгкая прохладная тень.
-		float hollow = clamp(v_lap * 0.04, 0.0, 1.0);
-		vec3 snow = mix(snow_color, shadow_color, hollow * 0.7);
+		float hollow = smoothstep(0.8, 3.0, v_lap * 0.04);
+		vec3 snow = mix(snow_color, shadow_color, hollow * 0.3);
 		snow = mix(snow, shadow_color, 0.12 * (1.0 - smoothstep(0.05, 0.5, depth)));
-		snow = mix(snow, shadow_color, clamp(length(v_slope) * 0.9, 0.0, 0.35));
+		// Склоны красит только настоящий свет; тут лишь едва заметный холодный оттенок на крутом.
+		snow = mix(snow, shadow_color, smoothstep(0.5, 1.5, length(v_slope)) * 0.08);
 		// Комья: понижения чуть холоднее. На бегущем снегу меньше: он светлее и пышнее.
-		snow = mix(snow, shadow_color, clamp(-lv * 1.1, 0.0, 0.35) * (1.0 - 0.3 * fast));
+		snow = mix(snow, shadow_color, clamp(-lv * 0.2, 0.0, 0.04) * (1.0 - 0.3 * fast));
 		snow = mix(snow, vec3(1.0, 0.985, 0.96), fast * 0.4);
+		snow = mix(snow, shadow_color * 0.97, print_dark * 0.3);
 		// Граница бегущего снега: светлая кромка, видно куда и где он идёт.
 		float front = v_flow.z;
 		snow = mix(snow, vec3(1.0), front * 0.55);
@@ -278,6 +310,12 @@ void fragment() {
 		}
 		float ice = smoothstep(0.15, 0.5, v_gid.y + edge_n * 0.35);
 		floorc = mix(floorc, ice_color * (0.92 + 0.12 * texture(noise_val, xz * 0.16 + 0.5).b), ice);
+		// Тонкие трещины на льду: линии уровня гладкого шума, очень слабо.
+		float cr0 = 1.0 - smoothstep(0.0, 0.012, abs(texture(noise_val, xz * 0.43 + 0.21).a - 0.5));
+		float cr1 = 1.0 - smoothstep(0.0, 0.01, abs(texture(noise_val, xz * 0.97 + 0.63).b - 0.5));
+		float crack = max(cr0, cr1 * 0.7) * ice;
+		floorc = mix(floorc, vec3(0.88, 0.96, 1.0), crack * 0.28);
+		floorc *= 1.0 - 0.06 * max(cr0, cr1) * ice;
 		// Снег над льдом явно голубой: игрок видит замёрзший участок.
 		float thin = 1.0 - smoothstep(0.0, 0.35, depth);
 		snow = mix(snow, ice_snow_color, ice * (0.6 + 0.3 * thin));
@@ -292,18 +330,20 @@ void fragment() {
 			albedo = mix(albedo, vec3(0.95, 0.58, 0.26), rim * 0.55);
 			guide_light = vec3(0.28, 0.11, 0.025) * rim;
 		}
-		rough = mix(mix(0.9, 0.08, ice), mix(0.9, 0.5, ice), snow_a);
+		rough = mix(mix(0.9, 0.15, ice), mix(0.9, 0.5, ice), snow_a);
 		spec = mix(mix(0.2, 0.9, ice), mix(0.15, 0.4, ice), snow_a);
 		// Блёстки по снегу. Едут вместе с течением: клетки блёсток берём из тех же двух фаз.
 		float r0 = hash12(floor(uv0 * 28.0));
 		float r1 = hash12(floor(uv1 * 28.0));
 		float tw0 = 0.5 + 0.5 * sin(TIME * 1.5 + r0 * 40.0);
 		float tw1 = 0.5 + 0.5 * sin(TIME * 1.5 + r1 * 40.0);
-		sparkle = (step(0.965, r0) * tw0 * w0 + step(0.965, r1) * tw1 * w1) * snow_a;
+		sparkle = (step(0.975, r0) * tw0 * w0 + step(0.975, r1) * tw1 * w1) * snow_a;
+		// Блёстки слабее на склонах и на бегущем снегу.
+		sparkle *= 0.35 + 0.65 * pow(clamp(n_local.y, 0.0, 1.0), 6.0) * (1.0 - fast);
 	}
 	ALBEDO = albedo;
 	ROUGHNESS = rough;
 	SPECULAR = spec;
-	EMISSION = albedo * glow + vec3(0.9, 0.95, 1.0) * sparkle * 0.5 + guide_light;
+	EMISSION = albedo * glow + vec3(0.9, 0.95, 1.0) * sparkle * 0.35 + guide_light;
 	NORMAL = normalize(mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX) * n_local);
 }

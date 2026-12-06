@@ -33,6 +33,8 @@ const DIG_WARN := 1.2 # с мышь возится под снегом пере�
 const TUMBLE_BURY := 3.0 # с кувырков подряд: лавина накрыла мышь
 const ANGER_AFTER := 15.0 # с непрерывного бега: мышь звереет, чтобы схватка не тянулась вечно
 const ANGER_RATE := 0.06 # прибавка скорости за секунду после этого (не больше вдвое)
+const EASY_SPEED_FACTOR := 0.6 # лёгкая мышь (маркер с metadata easy) бежит во столько раз медленнее обычной
+const EASY_WARN_TIME := 1.5 # с лёгкая мышь стоит на виду перед бегом (обычная WARN_TIME), без прибавки злости ANGER_AFTER
 const DIG_MAX_DEPTH := 0.8 # снега больше этого: сама не выберется
 
 var is_king := false
@@ -40,6 +42,7 @@ var state := State.WAIT
 var burials := 0 # сколько раз засыпало (у короля это счёт 1, 2, 3)
 var catch_radius := 0.45
 var dug_out := false # уже выбиралась сама (второй раз сама не выберется)
+var is_easy := false # лёгкая мышь: медленнее, дольше предупреждает, не звереет
 
 var _snow: SnowField
 var _height := 0.4
@@ -72,14 +75,18 @@ var _anim: AnimationPlayer
 
 
 ## emerge: мышь вылезает из снега и стоит WARN_TIME с на виду (вторая и следующие волны).
-func setup(snow: SnowField, king: bool, start: Vector3, emerge := false) -> void:
+## easy: лёгкая мышь (не король): EASY_SPEED_FACTOR от скорости, EASY_WARN_TIME на виду, не звереет.
+func setup(snow: SnowField, king: bool, start: Vector3, emerge := false, easy := false) -> void:
 	_snow = snow
 	is_king = king
+	is_easy = easy and not king
 	_height = MouseModel.height(king)
 	_bury_at = KING_BURY_DEPTH if king else BURY_DEPTH
-	_speed = KING_SPEED if king else RUN_SPEED
+	_speed = KING_SPEED if king else RUN_SPEED * (EASY_SPEED_FACTOR if is_easy else 1.0)
 	catch_radius = 0.6 if king else 0.35
 	_delay = WARN_TIME if emerge else randf_range(0.5, 1.5)
+	if is_easy:
+		_delay = EASY_WARN_TIME
 	_sink = _height if emerge else 0.0
 	position = Vector3(start.x, snow.get_height(start), start.z)
 	rotation.y = randf() * TAU
@@ -206,7 +213,8 @@ func _run(dt: float, others: Array[Mouse]) -> void:
 	var dir := _steer.direction(_snow, position, to_hero.normalized(), dt) if to_hero.length_squared() > 0.0001 else Vector3.ZERO
 	if state == State.RUN:
 		_run_t += dt
-	var run := dir * _speed * minf(1.0 + maxf(_run_t - ANGER_AFTER, 0.0) * ANGER_RATE, 2.0)
+	var anger := 1.0 if is_easy else minf(1.0 + maxf(_run_t - ANGER_AFTER, 0.0) * ANGER_RATE, 2.0)
+	var run := dir * _speed * anger
 	if state == State.WAIT:
 		run = Vector3.ZERO
 		dir = Vector3.ZERO

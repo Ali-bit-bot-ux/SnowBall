@@ -3,7 +3,7 @@
 [ext_resource type="FontFile" path="res://ui/fonts/NotoSans-Regular.ttf" id="localization_font"]
 [ext_resource type="Shader" path="res://art/globe_glass.gdshader" id="GlassShader"]
 
-[ext_resource type="Shader" path="res://art/walnut.gdshader" id="WalnutShader"]
+[ext_resource type="Shader" path="res://art/stand_wood.gdshader" id="WalnutShader"]
 [ext_resource type="FontFile" path="res://ui/fonts/NotoSerif-Bold.ttf" id="LabelFont"]
 
 [sub_resource type="ShaderMaterial" id="glass_1"]
@@ -23,18 +23,18 @@ shader = ExtResource("WalnutShader")
 
 [sub_resource type="ShaderMaterial" id="redwood_4"]
 shader = ExtResource("WalnutShader")
-shader_parameter/dark_grain = Color(0.123, 0.060, 0.036, 1)
-shader_parameter/light_grain = Color(0.325, 0.174, 0.092, 1)
+shader_parameter/dark_grain = Color(0.27, 0.13, 0.06, 1)
+shader_parameter/light_grain = Color(0.50, 0.29, 0.14, 1)
 
 [sub_resource type="StandardMaterial3D" id="brass_5"]
-albedo_color = Color(0.7098, 0.5451, 0.33333, 1)
-metallic = 0.28
-roughness = 0.42
+albedo_color = Color(0.86, 0.66, 0.30, 1)
+metallic = 0.25
+roughness = 0.62
 
 [sub_resource type="StandardMaterial3D" id="plaque_6"]
-albedo_color = Color(0.16471, 0.21961, 0.28627, 1)
+albedo_color = Color(0.42, 0.24, 0.11, 1)
 metallic = 0
-roughness = 0.82
+roughness = 0.9
 
 [sub_resource type="BoxMesh" id="box_7"]
 size = Vector3(2.26, 0.37, 0.071)
@@ -103,9 +103,10 @@ cast_shadow = 0
 
 [node name="Title" type="Label3D" parent="."]
 position = Vector3(0, -0.551, 5.048)
-text = "CITY_NAME"
+text = "Қарағанды"
+auto_translate_mode = 2
 font = ExtResource("LabelFont")
 font_size = 76
-pixel_size = 0.00255
+pixel_size = 0.0031
 outline_size = 0
-modulate = Color(0.96471, 0.84706, 0.59216, 1)
+modulate = Color(1, 0.88, 0.58, 1)

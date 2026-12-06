@@ -839,3 +839,12 @@ outline_size = 0
 
 [node name="ParkDecor" type="Node3D" parent="."]
 script = ExtResource("decor_script")
+
+[node name="EasyMouseWest" type="Marker3D" parent="." groups=["mouse_spawn"]]
+position = Vector3(-2.6, 0, 2.4)
+metadata/easy = true
+
+[node name="EasyMouseEast" type="Marker3D" parent="." groups=["mouse_spawn"]]
+position = Vector3(2.6, 0, 2.3)
+metadata/wave = 2
+metadata/easy = true

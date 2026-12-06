@@ -4,7 +4,8 @@ extends Node3D
 ## Рождает врагов у Marker3D групп mouse_spawn и king_spawn. Нет маркеров: нет врагов и нет затрат.
 ## Герой стоит (hero_hold_changed, его слушает main), пока: рядом страшная мышь (страх, с гистерезисом);
 ## или он у цели, а король жив, ещё будут волны или бегут мыши.
-## Маркер mouse_spawn может нести metadata "wave" (целое, по умолчанию 1).
+## Маркер mouse_spawn может нести metadata "wave" (целое, по умолчанию 1) и "easy" (bool: лёгкая мышь, см. Mouse.EASY_*).
+## Если первая волна уровня больше 1, она приходит позже (WavePlan.LEAD с за номер).
 
 signal hero_hold_changed(hold: bool)
 
@@ -48,12 +49,12 @@ func start(level: Node3D, snow: SnowField, hero: Node3D) -> void:
 	_hero = hero
 	_goal = level.get_node_or_null("Goal") as Node3D
 	for marker in _markers(level, "mouse_spawn"):
-		_plan.add(int(marker.get_meta("wave", 1)), _local(marker))
+		_plan.add(int(marker.get_meta("wave", 1)), _local(marker), bool(marker.get_meta("easy", false)))
 	_spawn_wave() # первая волна, потом король: порядок в mice важен тестам
 	for marker in _markers(level, "king_spawn"):
 		if king == null:
 			_spawn(true, _local(marker), false)
-	if mice.is_empty():
+	if mice.is_empty() and not _plan.has_pending():
 		return
 	Events.level_won.connect(_on_level_end)
 	Events.level_lost.connect(_on_level_end)
@@ -126,9 +127,9 @@ func _count(scary_only: bool) -> int:
 
 func _spawn_wave(delta := 0.0) -> void:
 	var spots := _plan.tick(delta, _count(true), MAX_ACTIVE - _count(false))
-	var emerge := _plan.started() > 1 # первая волна просто стоит на месте
+	var emerge := _plan.started() > 1 or delta > 0.0 # первая волна на старте просто стоит на месте
 	for pos in spots:
-		_spawn(false, pos, emerge)
+		_spawn(false, pos, emerge, _plan.is_easy(pos))
 
 
 func _update_hold(hero_pos: Vector3, delta: float) -> void:
@@ -186,10 +187,10 @@ func _drop_hint() -> void:
 
 
 ## emerge: вылезает из снега с всплеском и предупреждением (не первая волна).
-func _spawn(is_king: bool, at: Vector3, emerge: bool) -> void:
+func _spawn(is_king: bool, at: Vector3, emerge: bool, easy := false) -> void:
 	var mouse := Mouse.new()
 	add_child(mouse)
-	mouse.setup(_snow, is_king, at, emerge)
+	mouse.setup(_snow, is_king, at, emerge, easy)
 	mouse.buried.connect(_on_buried)
 	mouse.popped.connect(_pop)
 	mice.append(mouse)

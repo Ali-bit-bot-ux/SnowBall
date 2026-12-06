@@ -3,13 +3,14 @@ extends Node
 ## Посылает те же сигналы Events, что и mouse_input.gd. Если камера выключена, запрещена
 ## или рук не видно, сразу уступает управление мыши и клавиатуре.
 
-# Enable once the model's redistribution terms have been documented.
-const GESTURES_AVAILABLE := false
+const GESTURES_AVAILABLE := true
+const TRACKER_LOAD_TIMEOUT_MS := 15000
 const TILT_SMOOTHNESS := 14.0
 const TILT_EPS := 0.005
 
 var _want_enabled := false
 var _bridge_started := false
+var _tracker_deadline := 0
 var _status := "off"
 var _hands_driving_tilt := false
 var _smoothed_tilt := Vector2.ZERO
@@ -23,19 +24,14 @@ func _ready() -> void:
 	_set_status("off")
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if not GESTURES_AVAILABLE or not OS.has_feature("web"):
-		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		if (event as InputEventKey).physical_keycode == KEY_C:
-			Events.camera_toggled.emit(not _want_enabled)
-
-
 func _process(delta: float) -> void:
 	if not OS.has_feature("web") or not _want_enabled:
 		return
 
 	if not _is_tracker_ready():
+		if Time.get_ticks_msec() >= _tracker_deadline or bool(JavaScriptBridge.eval("Boolean(window.snowballTrackerFailed)")):
+			_want_enabled = false
+			_set_status("denied")
 		return
 
 	if not _bridge_started:
@@ -115,7 +111,8 @@ func _on_camera_toggled(enabled: bool) -> void:
 
 	_want_enabled = enabled
 	if enabled:
-		_status = "off"
+		_status = "waiting"
+		_tracker_deadline = Time.get_ticks_msec() + TRACKER_LOAD_TIMEOUT_MS
 		_ensure_tracker_script()
 		if _is_tracker_ready() and not _bridge_started:
 			_bridge_started = true
@@ -161,6 +158,7 @@ func _ensure_tracker_script() -> void:
 		+ "if(window.SnowBallHands||document.getElementById('snowball-hand-tracker'))return;"
 		+ "var s=document.createElement('script');"
 		+ "s.id='snowball-hand-tracker';"
+		+ "window.snowballTrackerFailed=false;s.onerror=()=>{window.snowballTrackerFailed=true;s.remove();};"
 		+ "s.src='./hand_tracker.js';"
 		+ "document.head.appendChild(s);"
 		+ "})();"

@@ -29,7 +29,7 @@ var _final_level := false
 func _ready() -> void:
 	Events.postman_state_changed.connect(_on_state_changed)
 	Events.level_started.connect(_on_level_started)
-	Events.level_lost.connect(func(_reason: String) -> void: _set_mode(Mode.TROUBLE))
+	Events.level_lost.connect(_on_level_lost)
 
 
 func _on_level_started(index: int) -> void:
@@ -38,13 +38,17 @@ func _on_level_started(index: int) -> void:
 	_set_mode(Mode.WALK)
 
 
+func _on_level_lost(_reason: String) -> void:
+	_set_mode(Mode.TROUBLE)
+
+
 func _on_state_changed(state: String) -> void:
 	match state:
 		"walk":
 			_set_mode(Mode.WALK)
 		"idle", "scared":
 			_set_mode(Mode.WAIT)
-		"fall", "buried", "caught":
+		"fall", "buried", "caught", "frozen":
 			_set_mode(Mode.TROUBLE)
 		"win":
 			_set_mode(Mode.WIN)
